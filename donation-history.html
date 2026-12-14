@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation History |🌿 FoodSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f8f5;
+            color: #26352b;
+            line-height: 1.6;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px #0000000c;
+        }
+
+        .logo {
+            color: #218344;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #344b3a;
+            margin-left: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #218344;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #176b38, #2da45b);
+            color: white;
+            padding: 48px 7%;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            max-width: 650px;
+            color: #e8f7ec;
+        }
+
+        main {
+            width: 86%;
+            max-width: 1250px;
+            margin: 30px auto 55px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e3ebe4;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px #183c2110;
+        }
+
+        .summary-card p {
+            color: #6b786e;
+            font-size: 14px;
+        }
+
+        .summary-card h2 {
+            color: #218344;
+            font-size: 28px;
+            margin-top: 5px;
+        }
+
+        .history-panel {
+            background: white;
+            border: 1px solid #e3ebe4;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 18px #183c210c;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h2 {
+            font-size: 22px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        input, select {
+            padding: 12px 14px;
+            border: 1px solid #d7e1d8;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            min-width: 180px;
+            outline-color: #218344;
+        }
+
+        input {
+            flex: 1;
+        }
+
+        button {
+            border: none;
+            background: #218344;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #176b38;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf1ed;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f2f8f3;
+            color: #3d5944;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #fafcfa;
+        }
+
+        .food-name {
+            font-weight: bold;
+            color: #253b2b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-available {
+            background: #e0f5e6;
+            color: #176b38;
+        }
+
+        .status-expired {
+            background: #fff0d9;
+            color: #925b00;
+        }
+
+        .status-cancelled {
+            background: #fde7e7;
+            color: #a62c2c;
+        }
+
+        .status-other {
+            background: #eceff1;
+            color: #455a64;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+            color: #69766c;
+        }
+
+        .empty h3 {
+            color: #344b3a;
+            margin-bottom: 8px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            color: #647268;
+            font-size: 14px;
+        }
+
+        footer {
+            background: #173d27;
+            color: #e5f1e8;
+            text-align: center;
+            padding: 24px 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 800px) {
+            main {
+                width: 92%;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            nav {
+                padding: 16px 5%;
+            }
+
+            nav a {
+                margin-left: 0;
+                margin-right: 14px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 14px;
+            }
+
+            .history-panel {
+                padding: 15px;
+            }
+
+            input, select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">FoodSync</div>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="available-food.html">Available Food</a>
+        <a href="test-api.html">Donate Food</a>
+        <a href="donation-history.html" class="active">Donation History</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Donation History</h1>
+    <p>
+        Track every food donation in FoodSync.
+        View available, expired, and cancelled records in one place.
+    </p>
+</section>
+
+<main>
+    <section class="summary">
+        <div class="summary-card">
+            <p>Total Donations</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Available</p>
+            <h2 id="availableCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Expired</p>
+            <h2 id="expiredCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Cancelled</p>
+            <h2 id="cancelledCount">0</h2>
+        </div>
+    </section>
+
+    <section class="history-panel">
+        <div class="panel-heading">
+            <h2>All Donation Records</h2>
+            <button type="button" id="refreshButton">Refresh Records</button>
+        </div>
+
+        <p class="message" id="pageMessage">
+            Loading donation history...
+        </p>
+
+        <div class="filters">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search food, restaurant, or location..."
+                aria-label="Search donation history">
+
+            <select id="statusFilter" aria-label="Filter by status">
+                <option value="ALL">All Statuses</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="CANCELLED">Cancelled</option>
+            </select>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Restaurant / Donor</th>
+                        <th>Food Name</th>
+                        <th>Quantity</th>
+                        <th>Location</th>
+                        <th>Prepared At</th>
+                        <th>Expiry Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+
+        <div class="empty" id="emptyMessage" hidden>
+            <h3>No donation records found</h3>
+            <p>Try changing your search or status filter.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>FoodSync — Good food deserves a second chance.</p>
+</footer>
+
+<script>
+    const API_URL = "http://localhost:8080/api/donations";
+
+    let allDonations = [];
+
+    function getDisplayStatus(donation) {
+        const status = (donation.status || "UNKNOWN").toUpperCase();
+
+        // Cancellation takes priority over expiry.
+        if (status === "CANCELLED") {
+            return "CANCELLED";
+        }
+
+        if (status === "EXPIRED") {
+            return "EXPIRED";
+        }
+
+        if (donation.expiryTime) {
+            const expiry = new Date(donation.expiryTime);
+
+            if (!Number.isNaN(expiry.getTime()) &&
+                expiry.getTime() <= Date.now()) {
+                return "EXPIRED";
+            }
+        }
+
+        return status;
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return "—";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString();
+    }
+
+    function makeCell(value, className) {
+        const td = document.createElement("td");
+        td.textContent = value ?? "—";
+
+        if (className) {
+            td.className = className;
+        }
+
+        return td;
+    }
+
+    function createStatusCell(status) {
+        const td = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.classList.add("status");
+
+        if (status === "AVAILABLE") {
+            badge.classList.add("status-available");
+        } else if (status === "EXPIRED") {
+            badge.classList.add("status-expired");
+        } else if (status === "CANCELLED") {
+            badge.classList.add("status-cancelled");
+        } else {
+            badge.classList.add("status-other");
+        }
+
+        badge.textContent = status;
+        td.appendChild(badge);
+
+        return td;
+    }
+
+    function updateSummary() {
+        const statuses = allDonations.map(getDisplayStatus);
+
+        document.getElementById("totalCount").textContent =
+            allDonations.length;
+
+        document.getElementById("availableCount").textContent =
+            statuses.filter(status => status === "AVAILABLE").length;
+
+        document.getElementById("expiredCount").textContent =
+            statuses.filter(status => status === "EXPIRED").length;
+
+        document.getElementById("cancelledCount").textContent =
+            statuses.filter(status => status === "CANCELLED").length;
+    }
+
+    function renderHistory() {
+        const tbody = document.getElementById("historyBody");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const tableWrap = document.getElementById("tableWrap");
+
+        tbody.replaceChildren();
+
+        const searchTerm =
+            document.getElementById("searchInput").value
+                .trim()
+                .toLowerCase();
+
+        const selectedStatus =
+            document.getElementById("statusFilter").value;
+
+        const filtered = allDonations.filter(donation => {
+            const status = getDisplayStatus(donation);
+
+            const searchableText = [
+                donation.id,
+                donation.donorName,
+                donation.foodName,
+                donation.location,
+                donation.quantity
+            ].join(" ").toLowerCase();
+
+            const matchesSearch = searchableText.includes(searchTerm);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                selectedStatus === status;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        // Display IDs sequentially: 1, 2, 3, 4...
+        filtered.forEach((donation, index) => {
+            const row = document.createElement("tr");
+            const status = getDisplayStatus(donation);
+
+            row.appendChild(makeCell(index + 1));
+            row.appendChild(makeCell(donation.donorName || "—"));
+            row.appendChild(makeCell(
+                donation.foodName || "—",
+                "food-name"
+            ));
+            row.appendChild(makeCell(donation.quantity));
+            row.appendChild(makeCell(donation.location || "—"));
+            row.appendChild(makeCell(formatDate(donation.preparedAt)));
+            row.appendChild(makeCell(formatDate(donation.expiryTime)));
+            row.appendChild(createStatusCell(status));
+
+            tbody.appendChild(row);
+        });
+
+        tableWrap.hidden = filtered.length === 0;
+        emptyMessage.hidden = filtered.length !== 0;
+
+        document.getElementById("pageMessage").textContent =
+            `Showing ${filtered.length} of ${allDonations.length} donation records.`;
+    }
+
+    async function loadHistory() {
+        const message = document.getElementById("pageMessage");
+        const refreshButton = document.getElementById("refreshButton");
+
+        message.textContent = "Loading donation history...";
+        refreshButton.disabled = true;
+
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error(`Server returned HTTP ${response.status}`);
+            }
+
+            const donations = await response.json();
+
+            if (!Array.isArray(donations)) {
+                throw new Error("Unexpected response from donation API.");
+            }
+
+            // Keep every record. Do not filter expired or cancelled donations.
+            allDonations = donations;
+
+            updateSummary();
+            renderHistory();
+
+        } catch (error) {
+            console.error("Donation history error:", error);
+
+            message.textContent =
+                "Could not load donation history. Make sure the FoodSync " +
+                "Spring Boot backend is running on port 8080.";
+
+            document.getElementById("historyBody").replaceChildren();
+            document.getElementById("tableWrap").hidden = true;
+            document.getElementById("emptyMessage").hidden = true;
+
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    document.getElementById("searchInput")
+        .addEventListener("input", renderHistory);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", renderHistory);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadHistory);
+
+    loadHistory();
+</script>
+
+</body>
+</html>

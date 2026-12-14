@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿FoodSync | Admin Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f7f4;
+    color: #26382c;
+}
+
+header {
+    background: linear-gradient(120deg, #126b38, #218b4c);
+    color: white;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 { font-size: 25px; }
+
+header > button:not(.bell) {
+    background: white;
+    color: #126b38;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.bell {
+    position: relative;
+    cursor: pointer;
+    font-size: 25px;
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 4px 8px;
+}
+
+.badge {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    background: #e53935;
+    color: white;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: bold;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-panel {
+    display: none;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px #00000012;
+}
+
+.notification-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5ece7;
+}
+
+.notification-panel-header h2 {
+    color: #126b38;
+    font-size: 20px;
+}
+
+.notification {
+    padding: 14px 12px;
+    border-bottom: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 6px;
+}
+
+.notification.unread {
+    background: #eef8f0;
+    border-left: 4px solid #218b4c;
+}
+
+.notification p {
+    margin-top: 6px;
+    color: #46574c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.notification small {
+    display: block;
+    color: #777;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.action-btn {
+    background: #218b4c;
+    color: white;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.action-btn.secondary {
+    background: #e6efe9;
+    color: #126b38;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h1 { margin-bottom: 8px; }
+
+.subtitle {
+    color: #68776c;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #0000000d;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.details p {
+    margin-top: 8px;
+    color: #68776c;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.actions button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+}
+
+.approve { background: #218b4c; }
+.reject { background: #d64545; }
+
+#message {
+    margin: 20px 0;
+    font-weight: bold;
+}
+
+/* ================= Trust & Safety Center ================= */
+.ts-center { margin-top: 46px; }
+
+.ts-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: linear-gradient(120deg, #0f3d26, #1d7a46 60%, #3fae6a);
+    color: #fff;
+    padding: 22px 26px;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px #126b3833;
+}
+
+.ts-banner h1 { margin: 0 0 4px; font-size: 24px; }
+.ts-banner p { margin: 0; color: #d6f3e1; font-size: 14px; line-height: 1.5; }
+.ts-banner > div:nth-child(2) { flex: 1; }
+
+.ts-shield {
+    width: 58px; height: 58px; flex: none;
+    display: grid; place-items: center;
+    font-size: 30px;
+    background: #ffffff22;
+    border: 1px solid #ffffff44;
+    border-radius: 16px;
+}
+
+.ts-refresh {
+    background: #ffffff;
+    color: #126b38;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ts-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.ts-stat {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 15px #0000000d;
+    border-top: 4px solid var(--c, #218b4c);
+}
+
+.ts-stat b { display: block; font-size: 28px; color: var(--c, #218b4c); }
+.ts-stat span { font-size: 12.5px; color: #68776c; }
+
+.ts-tabs { display: flex; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
+
+.ts-tab {
+    border: 1px solid #cfe0d5;
+    background: #fff;
+    color: #355241;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ts-tab.active { background: #126b38; color: #fff; border-color: #126b38; }
+
+.ts-tab span {
+    display: inline-block;
+    min-width: 22px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #ffffff33;
+    font-size: 12px;
+}
+
+.ts-tab:not(.active) span { background: #e8f1ec; }
+
+.ts-message { min-height: 22px; margin-bottom: 10px; font-weight: bold; color: #355241; }
+.ts-message.err { color: #c62828; }
+
+.ts-card {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 15px #0000000d;
+    border-left: 6px solid var(--c, #218b4c);
+}
+
+.ts-ring {
+    --p: 0;
+    --c: #218b4c;
+    width: 66px; height: 66px; flex: none;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), #e6ece8 0);
+    position: relative;
+}
+
+.ts-ring::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.ts-ring span { position: relative; font-weight: bold; font-size: 18px; color: var(--c); }
+.ts-ring small { position: relative; display: block; font-size: 9px; color: #7a897f; margin-top: -4px; }
+.ts-ring-inner { position: relative; text-align: center; line-height: 1.1; }
+
+.ts-body { flex: 1; min-width: 0; }
+.ts-body h3 { margin: 0 0 4px; font-size: 17px; word-break: break-word; }
+.ts-sub { color: #68776c; font-size: 13.5px; margin-bottom: 8px; word-break: break-word; }
+
+.ts-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: bold;
+    margin-left: 6px;
+    vertical-align: middle;
+    background: #eef3f0;
+    color: #3d5546;
+}
+
+.ts-pill.high { background: #fde4e4; color: #b72f2f; }
+.ts-pill.medium { background: #fdf0d6; color: #99620a; }
+.ts-pill.low { background: #e1f3e8; color: #17703c; }
+
+.ts-flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+
+.ts-flag {
+    font-size: 12.5px;
+    background: #fff6e6;
+    border: 1px solid #f0d9a8;
+    color: #6b4b0b;
+    padding: 4px 9px;
+    border-radius: 8px;
+}
+
+.ts-actions { display: flex; gap: 10px; flex-direction: column; flex: none; }
+
+.ts-actions button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 96px;
+}
+
+.ts-thumb {
+    width: 118px; height: 118px; flex: none;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 3px solid var(--c, #218b4c);
+    cursor: zoom-in;
+    background: #eef3f0;
+}
+
+.ts-empty {
+    background: #fff;
+    border: 1px dashed #b9dcc4;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    color: #5a6e61;
+}
+
+.ts-ngo-risk { margin-top: 10px; }
+
+@media (max-width: 700px) {
+    .ts-card { flex-wrap: wrap; }
+    .ts-actions { flex-direction: row; width: 100%; }
+    .ts-banner { flex-wrap: wrap; }
+}
+
+@media(max-width:600px) {
+    .card { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌿 FoodSync Admin</h2>
+    <button onclick="window.location.href='index.html'">
+    🏠 Open FoodSync Home
+</button>
+    <button onclick="logout()">Logout</button>
+    
+
+    <button class="bell" onclick="openNotifications()"
+            aria-label="Notifications">
+        🔔
+        <span class="badge" id="notificationBadge"
+              style="display:none">0</span>
+    </button>
+</header>
+
+<div class="container">
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-panel-header">
+            <h2>🔔 Delivery & System Notifications</h2>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="action-btn" style="margin-top:0;" onclick="markAllAdminNotificationsRead()">
+                    Mark all as read
+                </button>
+                <button type="button" class="action-btn secondary" style="margin-top:0;" onclick="closeNotifications()">
+                    Close
+                </button>
+            </div>
+        </div>
+        <div id="notificationList">
+            <p style="color:#68776c;">Loading notifications...</p>
+        </div>
+    </div>
+
+    <h1>NGO Verification</h1>
+    <p class="subtitle">Review and approve registered NGO accounts.</p>
+
+    <div id="message">Loading NGO registrations...</div>
+    <div id="ngoList"></div>
+
+    <section class="ts-center" id="trustCenter">
+        <div class="ts-banner">
+            <div class="ts-shield">🛡️</div>
+            <div>
+                <h1>Trust &amp; Safety Center</h1>
+                <p>Automatic fake-account and fake-photo screening. Review what the system flagged and decide.</p>
+            </div>
+            <button type="button" class="ts-refresh" onclick="loadTrustCenter()">↻ Refresh</button>
+        </div>
+
+        <div class="ts-stats" id="tsStats"></div>
+
+        <div class="ts-tabs">
+            <button type="button" class="ts-tab active" id="tsTabUsers" onclick="showTrustTab('users')">
+                👤 Suspicious Accounts <span id="tsUsersCount">0</span>
+            </button>
+            <button type="button" class="ts-tab" id="tsTabPhotos" onclick="showTrustTab('photos')">
+                📷 Photo Checks <span id="tsPhotosCount">0</span>
+            </button>
+        </div>
+
+        <div class="ts-message" id="tsMessage"></div>
+        <div id="tsUsers"></div>
+        <div id="tsPhotos" style="display:none;"></div>
+    </section>
+
+    <h1 style="margin-top:42px;">Delivery Tracking Monitor</h1>
+    <p class="subtitle">Monitor active food deliveries and assigned delivery agents.</p>
+    <div id="adminDeliveriesList">Loading deliveries...</div>
+</div>
+
+<script src="./delivery-tracker.js"></script>
+<script>
+const API = "http://localhost:8080/api/ngos";
+const DELIVERY_API = "http://localhost:8080/api/deliveries";
+
+async function loadNGOs() {
+    const list = document.getElementById("ngoList");
+    const message = document.getElementById("message");
+
+    try {
+        const response = await fetch(`${API}/pending`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load NGO registrations.");
+        }
+
+        const ngos = await response.json();
+        list.innerHTML = "";
+
+        if (ngos.length === 0) {
+            message.textContent = "No pending NGO registrations.";
+            return;
+        }
+
+        message.textContent = "Pending NGO registrations: " + ngos.length;
+
+        ngos.forEach(ngo => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const details = document.createElement("div");
+            details.className = "details";
+
+            const name = document.createElement("h3");
+            name.textContent = ngo.ngoName;
+
+            const email = document.createElement("p");
+            email.textContent = "Email: " + ngo.email;
+
+            details.append(name, email);
+
+            // fake-user check result
+            if (ngo.riskLevel && ngo.riskLevel !== "LOW") {
+                const risk = document.createElement("div");
+                risk.className = "ts-ngo-risk";
+
+                const pill = document.createElement("span");
+                pill.className = "ts-pill " + ngo.riskLevel.toLowerCase();
+                pill.style.marginLeft = "0";
+                pill.textContent = "🛡️ " + ngo.riskLevel + " RISK · " + ngo.riskScore + "/100";
+                risk.appendChild(pill);
+
+                const flagBox = document.createElement("div");
+                flagBox.className = "ts-flags";
+                (ngo.riskFlags || []).forEach(f => {
+                    const chip = document.createElement("span");
+                    chip.className = "ts-flag";
+                    chip.textContent = f;
+                    flagBox.appendChild(chip);
+                });
+                risk.appendChild(flagBox);
+                details.appendChild(risk);
+            }
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const approve = document.createElement("button");
+            approve.className = "approve";
+            approve.textContent = "Approve";
+            approve.onclick = () => verifyNGO(ngo.id);
+
+            const reject = document.createElement("button");
+            reject.className = "reject";
+            reject.textContent = "Reject";
+            reject.onclick = () => rejectNGO(ngo.id);
+
+            actions.append(approve, reject);
+            card.append(details, actions);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function verifyNGO(id) {
+    if (!confirm("Are you sure you want to approve this NGO?")) return;
+
+    await updateNGO(id, "verify");
+}
+
+async function rejectNGO(id) {
+    if (!confirm("Are you sure you want to reject this NGO?")) return;
+
+    await updateNGO(id, "reject");
+}
+
+async function updateNGO(id, action) {
+    try {
+        const response = await fetch(`${API}/${id}/${action}`, {
+            method: "PUT"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Operation failed.");
+        }
+
+        alert(result.message);
+        loadNGOs();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function loadAdminDeliveries() {
+    const container = document.getElementById("adminDeliveriesList");
+    const token = localStorage.getItem("foodsyncToken");
+    if (!token) {
+        container.innerHTML = `<div class="card"><p>Please sign in again as Admin to view delivery tracking.</p></div>`;
+        return;
+    }
+
+    try {
+        const res = await fetch(`${DELIVERY_API}/my`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) {
+            throw new Error("Unable to load deliveries.");
+        }
+        const deliveries = await res.json();
+        container.innerHTML = "";
+
+        if (!Array.isArray(deliveries) || deliveries.length === 0) {
+            container.innerHTML = `<div class="card"><p>No deliveries assigned yet.</p></div>`;
+            return;
+        }
+
+        deliveries.forEach(d => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const details = document.createElement("div");
+            details.className = "details";
+
+            const title = document.createElement("h3");
+            title.textContent = `${d.foodName || "Food Delivery"} (#${d.id}) — ${d.statusLabel}`;
+
+            const info = document.createElement("p");
+            info.textContent = `Donor: ${d.donorEmail} | NGO: ${d.ngoName || d.ngoEmail} | Agent: ${d.agentName} (${d.agentContactNumber})`;
+
+            const eta = document.createElement("p");
+            eta.textContent = d.etaMessage || "";
+
+            details.append(title, info, eta);
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const trackBtn = document.createElement("button");
+            trackBtn.className = "approve";
+            trackBtn.textContent = "Track Delivery";
+            trackBtn.onclick = () => window.FoodSyncDeliveryTracker.openModal(d.id, token);
+            actions.appendChild(trackBtn);
+
+            card.append(details, actions);
+            container.appendChild(card);
+        });
+    } catch (err) {
+        container.innerHTML = `<div class="card"><p>${err.message}</p></div>`;
+    }
+}
+
+// ====================== Trust & Safety Center ======================
+const SECURITY_API = "http://localhost:8080/api/security";
+const SERVER_ORIGIN = "http://localhost:8080";
+const RISK_COLORS = { HIGH: "#d64545", MEDIUM: "#e09a1f", LOW: "#218b4c" };
+
+function tsEl(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+}
+
+async function securityFetch(path, options) {
+    const token = localStorage.getItem("foodsyncToken");
+    if (!token) {
+        throw new Error("Please log out and sign in again as Admin to use the Trust & Safety Center.");
+    }
+    const res = await fetch(SECURITY_API + path, Object.assign({}, options, {
+        headers: { "Authorization": `Bearer ${token}` }
+    }));
+    if (res.status === 401 || res.status === 403) {
+        throw new Error("Admin sign-in required. Please log out and sign in again as Admin.");
+    }
+    let data = null;
+    try { data = await res.json(); } catch (ignored) { }
+    if (!res.ok) {
+        throw new Error((data && data.message) || "Request failed.");
+    }
+    return data;
+}
+
+function makeRing(score, level) {
+    const color = RISK_COLORS[level] || RISK_COLORS.LOW;
+    const ring = tsEl("div", "ts-ring");
+    ring.style.setProperty("--p", Math.max(0, Math.min(100, score)));
+    ring.style.setProperty("--c", color);
+    const inner = tsEl("div", "ts-ring-inner");
+    inner.append(tsEl("span", null, String(score)), tsEl("small", null, "RISK"));
+    ring.appendChild(inner);
+    return ring;
+}
+
+function makeFlags(flags) {
+    const box = tsEl("div", "ts-flags");
+    (flags || []).forEach(f => box.appendChild(tsEl("span", "ts-flag", "⚠ " + f)));
+    return box;
+}
+
+function showTrustTab(tab) {
+    document.getElementById("tsUsers").style.display = tab === "users" ? "block" : "none";
+    document.getElementById("tsPhotos").style.display = tab === "photos" ? "block" : "none";
+    document.getElementById("tsTabUsers").classList.toggle("active", tab === "users");
+    document.getElementById("tsTabPhotos").classList.toggle("active", tab === "photos");
+}
+
+function renderStats(summary) {
+    const stats = document.getElementById("tsStats");
+    stats.innerHTML = "";
+    const tiles = [
+        ["Accounts on hold", summary.usersUnderReview, "#d64545"],
+        ["Accounts flagged", summary.usersFlagged, "#e09a1f"],
+        ["Accounts blocked", summary.usersBlocked, "#7a3b3b"],
+        ["Photos on hold", summary.photosUnderReview, "#d64545"],
+        ["Photos flagged", summary.photosFlagged, "#e09a1f"],
+        ["Photos rejected", summary.photosRejected, "#7a3b3b"]
+    ];
+    tiles.forEach(([label, value, color]) => {
+        const tile = tsEl("div", "ts-stat");
+        tile.style.setProperty("--c", color);
+        tile.append(tsEl("b", null, String(value ?? 0)), tsEl("span", null, label));
+        stats.appendChild(tile);
+    });
+}
+
+function renderUserQueue(users) {
+    const box = document.getElementById("tsUsers");
+    box.innerHTML = "";
+    document.getElementById("tsUsersCount").textContent = users.length;
+
+    if (users.length === 0) {
+        box.appendChild(tsEl("div", "ts-empty", "✅ No suspicious accounts right now."));
+        return;
+    }
+
+    users.forEach(u => {
+        const color = RISK_COLORS[u.riskLevel] || RISK_COLORS.LOW;
+        const card = tsEl("div", "ts-card");
+        card.style.setProperty("--c", color);
+
+        const body = tsEl("div", "ts-body");
+        const title = tsEl("h3", null, u.name || "(no name)");
+        title.appendChild(tsEl("span", "ts-pill", u.role));
+        title.appendChild(tsEl("span", "ts-pill " + (u.riskLevel || "low").toLowerCase(), u.riskLevel));
+        body.appendChild(title);
+
+        const contact = u.email + (u.phone ? "  ·  📞 " + u.phone : "");
+        body.appendChild(tsEl("div", "ts-sub", contact));
+        body.appendChild(tsEl("div", "ts-sub", u.status === "UNDER_REVIEW"
+            ? "🔒 Login is blocked until you approve this account."
+            : "This account can sign in. Please review the warnings."));
+        body.appendChild(makeFlags(u.flags));
+
+        const actions = tsEl("div", "ts-actions");
+        const approve = tsEl("button", null, "Approve");
+        approve.style.background = "#218b4c";
+        approve.onclick = () => reviewAction("/users/" + u.id + "/approve", "Approve this account?");
+        const block = tsEl("button", null, "Block");
+        block.style.background = "#d64545";
+        block.onclick = () => reviewAction("/users/" + u.id + "/block", "Block this account permanently?");
+        actions.append(approve, block);
+
+        card.append(makeRing(u.riskScore, u.riskLevel), body, actions);
+        box.appendChild(card);
+    });
+}
+
+function renderPhotoQueue(photos) {
+    const box = document.getElementById("tsPhotos");
+    box.innerHTML = "";
+    document.getElementById("tsPhotosCount").textContent = photos.length;
+
+    if (photos.length === 0) {
+        box.appendChild(tsEl("div", "ts-empty", "✅ No donation photos waiting for review."));
+        return;
+    }
+
+    photos.forEach(p => {
+        const color = RISK_COLORS[p.riskLevel] || RISK_COLORS.LOW;
+        const card = tsEl("div", "ts-card");
+        card.style.setProperty("--c", color);
+
+        const img = document.createElement("img");
+        img.className = "ts-thumb";
+        img.loading = "lazy";
+        img.alt = "Donation photo";
+        img.src = SERVER_ORIGIN + p.imageUrl;
+        img.title = "Click to open full size";
+        img.onclick = () => window.open(SERVER_ORIGIN + p.imageUrl, "_blank", "noopener");
+
+        const body = tsEl("div", "ts-body");
+        const title = tsEl("h3", null, p.foodName || "Donation #" + p.donationId);
+        title.appendChild(tsEl("span", "ts-pill " + (p.riskLevel || "low").toLowerCase(), p.riskLevel));
+        body.appendChild(title);
+        body.appendChild(tsEl("div", "ts-sub",
+            "Donor: " + p.donorEmail + "  ·  " + p.width + "×" + p.height +
+            (p.hasCameraData ? "  ·  📷 camera data present" : "  ·  no camera data")));
+        body.appendChild(tsEl("div", "ts-sub",
+            (p.captureSource === "CAMERA" ? "📷 Captured with camera (reported by browser)"
+                : "🖼️ Gallery upload (not captured live)") +
+            (p.visionSummary ? "  ·  Google saw: " + p.visionSummary : "")));
+        body.appendChild(tsEl("div", "ts-sub", p.donationStatus === "PENDING_REVIEW"
+            ? "⏳ Donation is ON HOLD - NGOs cannot see it yet."
+            : "Donation is already visible to NGOs."));
+        body.appendChild(makeFlags(p.flags));
+
+        const actions = tsEl("div", "ts-actions");
+        const approve = tsEl("button", null, "Photo OK");
+        approve.style.background = "#218b4c";
+        approve.onclick = () => reviewAction("/images/" + p.id + "/approve", "Approve this photo and publish the donation?");
+        const reject = tsEl("button", null, "Fake / Reject");
+        reject.style.background = "#d64545";
+        reject.onclick = () => reviewAction("/images/" + p.id + "/reject", "Reject this photo and remove the donation?");
+        actions.append(approve, reject);
+
+        card.append(img, makeRing(p.riskScore, p.riskLevel), body, actions);
+        box.appendChild(card);
+    });
+}
+
+async function reviewAction(path, question) {
+    if (!confirm(question)) return;
+    const msg = document.getElementById("tsMessage");
+    try {
+        const result = await securityFetch(path, { method: "PUT" });
+        msg.className = "ts-message";
+        msg.textContent = "✓ " + result.message;
+        loadTrustCenter(true);
+        loadNGOs();
+    } catch (error) {
+        msg.className = "ts-message err";
+        msg.textContent = error.message;
+    }
+}
+
+async function loadTrustCenter(keepMessage) {
+    const msg = document.getElementById("tsMessage");
+    if (!keepMessage) {
+        msg.className = "ts-message";
+        msg.textContent = "Loading security checks...";
+    }
+    try {
+        const [summary, users, photos] = await Promise.all([
+            securityFetch("/summary"),
+            securityFetch("/users/review-queue"),
+            securityFetch("/images/review-queue")
+        ]);
+        renderStats(summary);
+        renderUserQueue(users);
+        renderPhotoQueue(photos);
+        if (!keepMessage) msg.textContent = "";
+    } catch (error) {
+        msg.className = "ts-message err";
+        msg.textContent = error.message;
+    }
+}
+
+// ====================== Admin Notifications ======================
+const ADMIN_NOTIFICATION_API = "http://localhost:8080/api/notifications/admin";
+
+function openNotifications() {
+    const panel = document.getElementById("notificationPanel");
+    const isHidden = panel.style.display === "" || panel.style.display === "none";
+    panel.style.display = isHidden ? "block" : "none";
+    if (isHidden) {
+        loadAdminNotifications();
+    }
+}
+
+function closeNotifications() {
+    document.getElementById("notificationPanel").style.display = "none";
+}
+
+async function loadAdminNotifications() {
+    const token = localStorage.getItem("foodsyncToken");
+    const badge = document.getElementById("notificationBadge");
+    const list = document.getElementById("notificationList");
+
+    if (!token) {
+        badge.style.display = "none";
+        list.innerHTML = "<p style='color:#68776c;'>Please sign in as Admin to view notifications.</p>";
+        return;
+    }
+
+    try {
+        const res = await fetch(ADMIN_NOTIFICATION_API, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+            throw new Error("Unable to load notifications.");
+        }
+
+        const notifications = await res.json();
+        const unreadCount = notifications.filter(n => !(n.isRead ?? n.read ?? false)).length;
+
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        badge.style.display = unreadCount > 0 ? "flex" : "none";
+
+        if (!Array.isArray(notifications) || notifications.length === 0) {
+            list.innerHTML = "<p style='color:#68776c;'>No notifications yet.</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+        notifications.forEach(n => {
+            const isRead = Boolean(n.isRead ?? n.read ?? false);
+            const item = document.createElement("div");
+            item.className = "notification" + (isRead ? "" : " unread");
+
+            const title = document.createElement("strong");
+            title.textContent = n.title || "FoodSync Notification";
+
+            const msg = document.createElement("p");
+            msg.textContent = n.message || "";
+
+            const date = document.createElement("small");
+            date.textContent = n.createdAt ? new Date(n.createdAt).toLocaleString() : "";
+
+            item.append(title, msg, date);
+
+            if (!isRead) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "action-btn";
+                btn.textContent = "Mark as read";
+                btn.onclick = () => markAdminNotificationRead(n.id);
+                item.appendChild(btn);
+            }
+
+            list.appendChild(item);
+        });
+    } catch (err) {
+        console.error("Admin notification loading error:", err);
+        list.innerHTML = "<p style='color:#c62828;'>Unable to load notifications.</p>";
+    }
+}
+
+async function markAdminNotificationRead(notificationId) {
+    const token = localStorage.getItem("foodsyncToken");
+    if (!token) return;
+    try {
+        const res = await fetch(`${ADMIN_NOTIFICATION_API}/read/${notificationId}`, {
+            method: "PUT",
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Unable to mark notification as read.");
+        await loadAdminNotifications();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function markAllAdminNotificationsRead() {
+    const token = localStorage.getItem("foodsyncToken");
+    if (!token) return;
+    try {
+        const res = await fetch(`${ADMIN_NOTIFICATION_API}/read-all`, {
+            method: "PUT",
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Unable to mark all notifications as read.");
+        await loadAdminNotifications();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+function logout() {
+    localStorage.removeItem("foodsyncRole");
+    localStorage.removeItem("foodsyncEmail");
+    localStorage.removeItem("foodsyncToken");
+    window.location.href = "login.html";
+}
+
+
+loadNGOs();
+loadAdminDeliveries();
+loadTrustCenter();
+loadAdminNotifications();
+setInterval(() => {
+    loadAdminDeliveries();
+    loadAdminNotifications();
+}, 10000);
+</script>
+
+
+</body>
+</html>

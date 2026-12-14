@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿FoodSync - NGO Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f5;
+    color: #26332b;
+}
+
+header {
+    background: #167c45;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.bell {
+    position: relative;
+    cursor: pointer;
+    font-size: 27px;
+    background: transparent;
+    border: 0;
+    color: white;
+}
+
+.badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 12px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #69756d;
+    margin-bottom: 25px;
+}
+
+.notification-panel {
+    display: none;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 12px #00000012;
+}
+
+.notification {
+    padding: 15px 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.notification.unread {
+    background: #eef8f0;
+}
+
+.notification small {
+    display: block;
+    color: #777;
+    margin-top: 7px;
+}
+
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.food-card {
+    background: white;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+.food-card h3 {
+    color: #167c45;
+    margin-bottom: 12px;
+}
+
+.food-card p {
+    margin: 9px 0;
+    color: #555;
+}
+
+.status {
+    display: inline-block;
+    background: #e1f5e7;
+    color: #167c45;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.request-btn, .action-btn {
+    background: #167c45;
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.action-btn {
+    background: #555;
+}
+
+.empty {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    color: #777;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+header > button:not(.bell) {
+    background: white;
+    color: #167c45;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+header > button:not(.bell):hover {
+    background: #e1f5e7;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌿 FoodSync</div>
+  <button onclick="window.location.href='index.html'">
+    🏠 Open FoodSync Home
+</button>
+    
+
+<button onclick="logout()">Logout</button>
+<button class="bell" onclick="openNotifications()"
+            aria-label="Notifications">
+        🔔
+        <span class="badge" id="notificationBadge"
+              style="display:none">0</span>
+    </button>
+
+
+<button onclick="enableFoodSyncNotifications()">
+    🔔 Enable FoodSync Notifications
+</button>
+
+</header>
+
+<div class="container">
+
+    <h1>Welcome, <span id="ngoName">NGO</span>!</h1>
+    <p class="subtitle">
+        Discover available food donations and help reduce food waste.
+    </p>
+
+    <div class="notification-panel" id="notificationPanel">
+        <h2>Notifications</h2>
+        <div id="notificationList"></div>
+
+        <button class="action-btn" onclick="markAllRead()">
+            Mark all as read
+        </button>
+    </div>
+
+    <h2 style="margin-bottom:18px;">Available Food</h2>
+
+    <div class="food-grid" id="foodList">
+        <div class="empty">Loading available food...</div>
+    </div>
+
+</div>
+
+<footer>
+    FoodSync - Rescue Food. Share Hope. Reduce Waste.
+</footer>
+
+<script>
+
+const API = "http://localhost:8080/api";
+
+const ngoId =
+    localStorage.getItem("ngoId") ||
+    sessionStorage.getItem("ngoId");
+
+const ngoName =
+    localStorage.getItem("ngoName") ||
+    sessionStorage.getItem("ngoName") ||
+    "NGO";
+
+document.getElementById("ngoName").textContent = ngoName;
+
+if (!ngoId) {
+    document.getElementById("notificationList").textContent =
+        "Please log in through your NGO account first.";
+}
+
+async function loadFood() {
+    const foodList = document.getElementById("foodList");
+
+    try {
+        const response = await fetch(`${API}/donations`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load donations");
+        }
+
+        const donations = await response.json();
+
+        const available = donations.filter(food =>
+            ["AVAILABLE", "PARTIALLY_ALLOCATED"]
+            .includes((food.status || "").toUpperCase()) &&
+            Number(food.remainingQuantity) > 0
+        );
+
+        if (available.length === 0) {
+            foodList.innerHTML =
+                '<div class="empty">No available food donations right now.</div>';
+            return;
+        }
+
+        foodList.innerHTML = "";
+
+        available.forEach(food => {
+            const card = document.createElement("div");
+            card.className = "food-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "🍚 " + food.foodName;
+
+            const donor = document.createElement("p");
+            donor.textContent = "Donor: " + (food.donorName || "Not provided");
+
+            const quantity = document.createElement("p");
+            quantity.textContent =
+                "Quantity: " + food.remainingQuantity;
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + (food.location || "Not provided");
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiry: " + (food.expiryTime || "Not provided");
+
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = food.status;
+
+            card.append(title, donor, quantity, location, expiry, status);
+            foodList.appendChild(card);
+        });
+
+    } catch (error) {
+        foodList.innerHTML =
+            '<div class="empty">Unable to connect to FoodSync server. Please check that Spring Boot is running.</div>';
+        console.error(error);
+    }
+}
+
+async function loadNotifications() {
+    if (!ngoId) return;
+
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}`
+        );
+
+        if (!response.ok) throw new Error("Notification loading failed");
+
+        const notifications = await response.json();
+
+const unread = notifications.filter(n => !n.isRead).length;
+        const badge = document.getElementById("notificationBadge");
+
+        badge.textContent = unread;
+        badge.style.display = unread > 0 ? "block" : "none";
+
+        const list = document.getElementById("notificationList");
+
+        if (notifications.length === 0) {
+            list.innerHTML = "<p>No notifications yet.</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        notifications.forEach(notification => {
+            const item = document.createElement("div");
+            item.className = "notification" +
+(notification.isRead ? "" : " unread");
+            const title = document.createElement("strong");
+            title.textContent = notification.title;
+
+            const message = document.createElement("p");
+            message.textContent = notification.message;
+
+            const date = document.createElement("small");
+            date.textContent = notification.createdAt
+                ? new Date(notification.createdAt).toLocaleString()
+                : "";
+
+            item.append(title, message, date);
+
+if (!notification.isRead) {              
+      const button = document.createElement("button");
+                button.className = "action-btn";
+                button.textContent = "Mark as read";
+
+                button.onclick = () =>
+                    markOneRead(notification.id);
+
+                item.appendChild(button);
+            }
+
+            list.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("Notification error:", error);
+    }
+}
+
+async function openNotifications() {
+    if (!ngoId) {
+        alert("Please log in through your NGO account.");
+        return;
+    }
+
+    document.getElementById("notificationPanel").style.display = "block";
+
+    await loadNotifications();
+}
+
+async function markOneRead(id) {
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}/read/${id}`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) throw new Error("Unable to mark notification as read");
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function markAllRead() {
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}/read-all`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) throw new Error("Unable to update notifications");
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// Refresh food and notification data every 10 seconds
+loadFood();
+loadNotifications();
+
+setInterval(() => {
+    loadFood();
+    loadNotifications();
+}, 10000);
+function logout() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+
+<script src="./firebase-notifications.js"></script>
+
+</body>
+</html>

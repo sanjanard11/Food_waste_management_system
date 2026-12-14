@@ -1,0 +1,2134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿FoodSync - Donor Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f5;
+    color: #26332b;
+}
+
+header {
+    background: #167c45;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.header-actions button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    background: white;
+    color: #167c45;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.header-actions button:hover {
+    background: #e1f5e7;
+}
+
+/* Notification bell */
+.notification-wrapper {
+    position: relative;
+}
+
+.notification-bell {
+    position: relative;
+    font-size: 20px;
+    min-width: 45px;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e53935;
+    color: white;
+    border-radius: 50%;
+    min-width: 19px;
+    height: 19px;
+    font-size: 11px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+.notification-panel {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 350px;
+    max-width: calc(100vw - 30px);
+    background: white;
+    color: #26332b;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px #00000025;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.notification-panel.show {
+    display: block;
+}
+
+.notification-header {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.notification-header h3 {
+    color: #167c45;
+    font-size: 17px;
+}
+
+.notification-header button {
+    background: transparent;
+    color: #167c45;
+    padding: 5px;
+    font-size: 12px;
+}
+
+.notification-list {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 14px;
+    border-bottom: 1px solid #eeeeee;
+    cursor: pointer;
+}
+
+.notification-item.unread {
+    background: #eaf6ee;
+    border-left: 4px solid #167c45;
+}
+
+.notification-item h4 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.notification-item p {
+    font-size: 13px;
+    color: #657168;
+    line-height: 1.5;
+}
+
+.notification-item small {
+    display: block;
+    margin-top: 7px;
+    color: #888;
+    font-size: 11px;
+}
+
+.notification-empty {
+    padding: 25px 15px;
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #69756d;
+    margin-bottom: 30px;
+}
+
+.donation-card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #00000010;
+    max-width: 750px;
+}
+
+.donation-card h2 {
+    color: #167c45;
+    margin-bottom: 25px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #354b3c;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce5de;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #218b4c;
+    box-shadow: 0 0 0 3px #218b4c15;
+}
+
+/* ---------- photo verification box ---------- */
+.photo-box {
+    border: 2px dashed #9fd2b2;
+    background: linear-gradient(135deg, #f3fbf6, #ffffff);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.photo-box input[type="file"] {
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.photo-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.photo-preview {
+    display: none;              /* hidden by default */
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.photo-preview.visible {
+    display: flex !important;   /* single source of truth for "show" */
+}
+
+.photo-preview img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #cfe5d6;
+}
+
+.photo-preview span {
+    font-size: 13px;
+    color: #5a6b60;
+    line-height: 1.5;
+}
+
+.cam-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.cam-btn {
+    display: inline-block;
+    border: 1px solid #9fd2b2;
+    background: #ffffff;
+    color: #167c45;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.cam-btn[hidden] {
+    display: none;
+}
+
+.cam-btn.cam-primary {
+    background: #167c45;
+    color: #fff;
+    border-color: #167c45;
+}
+
+.cam-btn.cam-verify {
+    background: #0f3d26;
+    color: #fff;
+    border-color: #0f3d26;
+    margin-top: 12px;
+}
+
+.cam-btn.cam-gallery {
+    border-style: dashed;
+    color: #587063;
+    font-weight: 600;
+}
+
+.cam-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#camVideo {
+    width: 100%;
+    max-height: 340px;
+    background: #101c15;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+#camVideo[hidden], #camCanvas[hidden] {
+    display: none;
+}
+
+.verify-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    border-left: 5px solid #999;
+    background: #f1f4f2;
+}
+
+.verify-banner[hidden] {
+    display: none;
+}
+
+.verify-banner b {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 2px;
+}
+
+.verify-banner small {
+    display: block;
+    margin-top: 6px;
+    color: #5a6b60;
+}
+
+.verify-banner.ok {
+    background: #e6f6ec;
+    border-color: #1f9d55;
+    color: #14532d;
+}
+
+.verify-banner.warn {
+    background: #fff4de;
+    border-color: #e09a1f;
+    color: #6b4b0b;
+}
+
+.verify-banner.fail {
+    background: #fde8e8;
+    border-color: #d64545;
+    color: #8a1f1f;
+}
+
+.loc-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.loc-row input {
+    flex: 1;
+}
+
+.loc-btn {
+    flex: none;
+    border: 1px solid #9fd2b2;
+    background: #fff;
+    color: #167c45;
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loc-note {
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #587063;
+}
+
+.photo-hint {
+    display: block;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #587063;
+    line-height: 1.5;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #167c45;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.submit-btn:hover {
+    background: #105e34;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.success {
+    color: #167c45;
+}
+
+.error {
+    color: #c62828;
+}
+
+.info-section {
+    margin-top: 30px;
+    background: #e8f5ec;
+    padding: 20px;
+    border-radius: 10px;
+    line-height: 1.8;
+    color: #315c40;
+}
+
+.donor-delivery-section {
+    margin-top: 32px;
+    background: white;
+    padding: 26px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.donor-delivery-section h2 {
+    color: #167c45;
+    margin-bottom: 8px;
+}
+
+.req-card {
+    border: 1px solid #dce8df;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 14px;
+    background: #fbfdfb;
+}
+
+.req-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.req-badge {
+    background: #e1f5e7;
+    color: #167c45;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.req-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.req-actions select {
+    padding: 9px 12px;
+    border: 1px solid #cfe0d4;
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+}
+
+.req-btn {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 7px;
+    background: #167c45;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.req-btn.reject {
+    background: #c62828;
+}
+
+.req-btn.secondary {
+    background: #e7f3eb;
+    color: #167c45;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+    margin-top: 30px;
+}
+
+@media(max-width: 650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+
+    .donation-card {
+        padding: 22px;
+    }
+
+    header {
+        padding: 18px;
+    }
+
+    .notification-panel {
+        right: -100px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">🌿 FoodSync</div>
+
+    <div class="header-actions">
+
+        <button onclick="goHome()">
+            🏠 Open FoodSync Home
+        </button>
+
+        <div class="notification-wrapper">
+
+            <button class="notification-bell"
+                    onclick="toggleNotifications()"
+                    title="Notifications">
+                🔔
+                <span id="notificationBadge"
+                      class="notification-badge">0</span>
+            </button>
+
+            <div id="notificationPanel"
+                 class="notification-panel">
+
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+
+                    <button onclick="markAllAsRead()">
+                        Mark All as Read
+                    </button>
+                </div>
+
+                <div id="notificationList"
+                     class="notification-list">
+                    <div class="notification-empty">
+                        Loading notifications...
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <h1>Welcome, Food Donor!</h1>
+
+    <p class="subtitle">
+        Share surplus food and help reduce food waste.
+        Every donation makes a difference.
+    </p>
+
+    <div class="donation-card">
+
+        <h2>🍱 Add Food Donation</h2>
+
+        <form id="donationForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="donorName">Donor Name</label>
+                    <input type="text" id="donorName"
+                           placeholder="Enter donor name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="foodName">Food Name</label>
+                    <input type="text" id="foodName"
+                           placeholder="Example: Vegetable Rice" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity"
+                           placeholder="Enter quantity" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Pickup Location</label>
+                    <div class="loc-row">
+                        <input type="text" id="location"
+                               placeholder="Enter location" required>
+                        <button type="button" class="loc-btn" id="useGpsBtn"
+                                title="Save exact GPS point of the pickup place">📍 Use my GPS</button>
+                    </div>
+                    <small class="loc-note" id="gpsNote">
+                        Tip: tap "Use my GPS" while you are at the pickup place so the delivery map shows the exact point.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="preparedAt">Food Preparation Time</label>
+                    <input type="datetime-local" id="preparedAt" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryTime">Consume Before</label>
+                    <input type="datetime-local" id="expiryTime" required>
+                </div>
+
+                <div class="form-group full">
+                    <label>📷 Food Photo - capture it with your camera</label>
+                    <div class="photo-box">
+
+                        <div class="cam-actions">
+                            <button type="button" class="cam-btn cam-primary" id="camOpenBtn">📷 Open Camera</button>
+                            <button type="button" class="cam-btn cam-primary" id="camCaptureBtn" hidden>● Capture Photo</button>
+                            <button type="button" class="cam-btn" id="camRetakeBtn" hidden>↺ Retake</button>
+                            <label class="cam-btn cam-gallery" for="galleryInput"
+                                   title="Gallery photos are marked as NOT captured live">🖼️ Upload from gallery</label>
+                            <input type="file" id="galleryInput" accept="image/jpeg,image/png" hidden>
+                        </div>
+
+                        <video id="camVideo" autoplay playsinline muted hidden></video>
+                        <canvas id="camCanvas" hidden></canvas>
+
+                        <div class="photo-preview" id="photoPreview" hidden>
+                            <img id="photoPreviewImg" alt="Food photo preview">
+                            <span id="photoMeta"></span>
+                        </div>
+
+                        <button type="button" class="cam-btn cam-verify" id="verifyPhotoBtn" hidden>🛡️ Verify Photo</button>
+                        <div class="verify-banner" id="verifyBanner" role="status" hidden></div>
+
+                        <small class="photo-hint">
+                            Camera capture is preferred. Gallery uploads are accepted but marked
+                            "not captured live" for the admin. Google Vision checks that the picture
+                            contains food and that it is not a screenshot or a copy of another donation.
+                            It cannot prove who took the photo or detect AI-generated images.
+                            The donation can be submitted only after the photo is verified.
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitButton">
+                Submit Food Donation
+            </button>
+
+            <p id="message" role="alert"></p>
+
+        </form>
+
+    </div>
+
+    <div class="info-section">
+
+        <h3>🌱 Thank You for Donating!</h3>
+
+        <p>
+            Your food donation can help NGOs and people in need.
+            Please provide accurate food details and expiry information
+            to ensure safe and timely distribution.
+        </p>
+
+    </div>
+
+    <div class="donor-delivery-section">
+        <div class="req-card-top">
+            <div>
+                <h2>🚚 Incoming Food Requests & Delivery Tracking</h2>
+                <p style="color:#69756d; font-size:14px;">
+                    Approve NGO requests, assign a delivery agent, and track live delivery progress.
+                </p>
+            </div>
+            <button type="button" class="req-btn secondary" onclick="loadDonorRequestsAndDeliveries()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div id="donorDeliveriesList" style="margin-top:12px; color:#69756d;">
+            Loading requests and deliveries...
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    FoodSync - Rescue Food. Share Hope. Reduce Waste.
+</footer>
+
+<script src="./delivery-tracker.js"></script>
+<script>
+
+const API = "http://localhost:8080/api";
+
+const form = document.getElementById("donationForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+
+const notificationBadge =
+    document.getElementById("notificationBadge");
+
+const notificationPanel =
+    document.getElementById("notificationPanel");
+
+const notificationList =
+    document.getElementById("notificationList");
+
+let notifications = [];
+
+// Get logged-in donor email
+function getDonorEmail() {
+    return localStorage.getItem("foodsyncEmail")
+        || sessionStorage.getItem("foodsyncEmail");
+}
+
+// Open main FoodSync page
+function goHome() {
+    window.location.href = "index.html";
+}
+
+// Logout
+function logout() {
+
+    localStorage.removeItem("foodsyncRole");
+    localStorage.removeItem("foodsyncEmail");
+    localStorage.removeItem("donorId");
+    localStorage.removeItem("foodsyncToken");
+
+    sessionStorage.removeItem("donorId");
+    sessionStorage.removeItem("foodsyncEmail");
+
+    window.location.href = "login.html";
+}
+
+// Open and close notification panel
+function toggleNotifications() {
+
+    notificationPanel.classList.toggle("show");
+
+    if (notificationPanel.classList.contains("show")) {
+        loadNotifications();
+    }
+}
+
+// Load donor notifications
+async function loadNotifications() {
+
+    const email = getDonorEmail();
+
+    if (!email) {
+        notificationList.innerHTML =
+            '<div class="notification-empty">Please login again to view notifications.</div>';
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API}/notifications/donor?email=${encodeURIComponent(email)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load notifications.");
+        }
+
+        notifications = await response.json();
+
+        displayNotifications();
+
+    } catch (error) {
+
+        console.error("Notification loading error:", error);
+
+        notificationList.innerHTML =
+            '<div class="notification-empty">Unable to load notifications.</div>';
+    }
+}
+
+// Display notifications
+function displayNotifications() {
+
+    const unreadCount =
+        notifications.filter(notification => !(notification.isRead ?? notification.read ?? false)).length;
+
+    notificationBadge.textContent =
+        unreadCount > 99 ? "99+" : unreadCount;
+
+    notificationBadge.style.display =
+        unreadCount > 0 ? "flex" : "none";
+
+    if (notifications.length === 0) {
+
+        notificationList.innerHTML =
+            '<div class="notification-empty">No notifications yet.</div>';
+
+        return;
+    }
+
+    notificationList.innerHTML = notifications.map(notification => {
+
+        const isRead = Boolean(notification.isRead ?? notification.read ?? false);
+        const date = notification.createdAt
+            ? new Date(notification.createdAt).toLocaleString()
+            : "";
+
+        return `
+            <div class="notification-item ${isRead ? "" : "unread"}"
+                 onclick="markAsRead(${notification.id})">
+
+                <h4>${escapeHTML(notification.title || "FoodSync Notification")}</h4>
+
+                <p>${escapeHTML(notification.message || "")}</p>
+
+                <small>${escapeHTML(date)}</small>
+
+                ${isRead
+                    ? ""
+                    : "<small>Click to mark as read</small>"}
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+// Prevent notification text from being interpreted as HTML
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Mark one notification as read
+async function markAsRead(notificationId) {
+
+    const email = getDonorEmail();
+
+    if (!email) return;
+
+    try {
+
+        const response = await fetch(
+            `${API}/notifications/donor/read/${notificationId}?email=${encodeURIComponent(email)}`,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to mark notification as read.");
+        }
+
+        await loadNotifications();
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+
+    }
+}
+
+// Mark all notifications as read
+async function markAllAsRead() {
+
+    const email = getDonorEmail();
+
+    if (!email) return;
+
+    try {
+
+        const response = await fetch(
+            `${API}/notifications/donor/read-all?email=${encodeURIComponent(email)}`,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to mark all notifications as read.");
+        }
+
+        await loadNotifications();
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+
+    }
+}
+
+// Refresh notifications every 10 seconds
+loadNotifications();
+setInterval(loadNotifications, 10000);
+
+// Close notification panel when clicking outside
+document.addEventListener("click", function(event) {
+
+    const wrapper =
+        document.querySelector(".notification-wrapper");
+
+    if (!wrapper.contains(event.target)) {
+        notificationPanel.classList.remove("show");
+    }
+
+});
+
+
+// ---------------- Camera capture + photo verification ----------------
+
+let camStream = null;
+let photoBlob = null;
+let photoSource = null;
+let photoDataUrl = null;
+let verificationId = null;
+let verified = false;
+let pickupLat = null;
+let pickupLng = null;
+
+let photoSelectionVersion = 0;
+
+const MAX_PHOTO_SIDE = 1600;
+
+const camVideo = document.getElementById("camVideo");
+const camCanvas = document.getElementById("camCanvas");
+const camOpenBtn = document.getElementById("camOpenBtn");
+const camCaptureBtn = document.getElementById("camCaptureBtn");
+const camRetakeBtn = document.getElementById("camRetakeBtn");
+const verifyBtn = document.getElementById("verifyPhotoBtn");
+const banner = document.getElementById("verifyBanner");
+const photoPreview = document.getElementById("photoPreview");
+const photoPreviewImg = document.getElementById("photoPreviewImg");
+const photoMeta = document.getElementById("photoMeta");
+
+submitButton.disabled = true;
+
+// ---------------- Preview visibility helpers ----------------
+
+/**
+ * Show the photo preview. Idempotent, blink-free, and cannot be undone
+ * by the `hidden` attribute or any stale inline style.
+ */
+function showPhotoPreview() {
+    if (!photoDataUrl) return;
+
+    // Only reassign src when it actually differs — prevents a re-render blink.
+    if (photoPreviewImg.getAttribute("src") !== photoDataUrl) {
+        photoPreviewImg.src = photoDataUrl;
+    }
+
+    // Use a class as the single source of truth for visibility.
+    photoPreview.classList.add("visible");
+    photoPreview.removeAttribute("hidden");
+    // Force display in case an inline style from earlier code lingers.
+    photoPreview.style.setProperty("display", "flex", "important");
+}
+
+/**
+ * Hide the photo preview (only used when the photo is fully reset).
+ */
+function hidePhotoPreview() {
+    photoPreview.classList.remove("visible");
+    photoPreview.setAttribute("hidden", "");
+    photoPreview.style.setProperty("display", "none", "important");
+}
+
+/**
+ * Re-assert preview visibility if a photo is selected.
+ */
+function keepPhotoPreviewVisible() {
+    if (!photoBlob || !photoDataUrl) return;
+    showPhotoPreview();
+}
+
+// ---------------- Verification banner ----------------
+
+function showBanner(kind, title, text, extra) {
+    banner.className = "verify-banner " + kind;
+    banner.hidden = false;
+    banner.textContent = "";
+
+    const b = document.createElement("b");
+    b.textContent = title;
+    banner.appendChild(b);
+
+    banner.appendChild(document.createTextNode(text));
+
+    if (extra) {
+        const s = document.createElement("small");
+        s.textContent = extra;
+        banner.appendChild(s);
+    }
+
+    // Showing a verification message must never hide the photo preview.
+    keepPhotoPreviewVisible();
+}
+
+// ---------------- Stop camera ----------------
+
+function stopCamera() {
+    if (camStream) {
+        camStream.getTracks().forEach(track => track.stop());
+        camStream = null;
+    }
+
+    camVideo.srcObject = null;
+    camVideo.hidden = true;
+    camCaptureBtn.hidden = true;
+}
+
+// ---------------- Open camera ----------------
+
+async function openCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner(
+            "fail",
+            "Camera not available",
+            "Open FoodSync using localhost or HTTPS, or upload a photo from your gallery."
+        );
+        return;
+    }
+
+    try {
+        stopCamera();
+
+        try {
+            camStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: { ideal: "environment" },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
+                audio: false
+            });
+        } catch (firstErr) {
+            if (
+                firstErr &&
+                (firstErr.name === "OverconstrainedError" ||
+                 firstErr.name === "ConstraintNotSatisfiedError")
+            ) {
+                camStream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+            } else {
+                throw firstErr;
+            }
+        }
+
+        camVideo.srcObject = camStream;
+        camVideo.hidden = false;
+        camCaptureBtn.hidden = false;
+        camOpenBtn.hidden = true;
+
+        await camVideo.play();
+
+        keepPhotoPreviewVisible();
+
+    } catch (err) {
+        console.error("Camera error:", err);
+
+        let msg = "Could not open the camera.";
+
+        if (err.name === "NotAllowedError" || err.name === "SecurityError") {
+            msg = "Camera permission denied. Allow camera access in your browser.";
+        } else if (err.name === "NotFoundError" || err.name === "OverconstrainedError") {
+            msg = "No camera found. Please upload a photo from your gallery.";
+        } else if (err.name === "NotReadableError") {
+            msg = "The camera is being used by another application.";
+        }
+
+        showBanner("fail", "Camera error", msg);
+    }
+}
+
+// ---------------- Reset photo ----------------
+
+function resetPhotoState() {
+    photoSelectionVersion++;
+
+    stopCamera();
+
+    photoBlob = null;
+    photoSource = null;
+    photoDataUrl = null;
+    verificationId = null;
+    verified = false;
+
+    photoPreviewImg.removeAttribute("src");
+    photoMeta.textContent = "";
+
+    hidePhotoPreview();
+
+    verifyBtn.hidden = true;
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = "🛡️ Verify Photo";
+
+    banner.hidden = true;
+
+    camOpenBtn.hidden = false;
+    camRetakeBtn.hidden = true;
+
+    submitButton.disabled = true;
+}
+
+// ---------------- Select photo ----------------
+
+function setPhoto(blob, source, name) {
+    if (!blob) return;
+
+    const selectionVersion = ++photoSelectionVersion;
+
+    stopCamera();
+
+    photoBlob = blob;
+    photoSource = source;
+    photoDataUrl = null;
+
+    verificationId = null;
+    verified = false;
+
+    submitButton.disabled = true;
+    verifyBtn.hidden = true;
+    verifyBtn.disabled = true;
+
+    banner.hidden = true;
+    message.textContent = "";
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        if (selectionVersion !== photoSelectionVersion) return;
+
+        if (!event.target.result) {
+            showBanner("fail", "Image error", "Unable to load the selected photo.");
+            return;
+        }
+
+        photoDataUrl = event.target.result;
+
+        photoMeta.textContent =
+            (source === "CAMERA"
+                ? "📷 Captured with camera"
+                : "🖼️ Gallery upload (not captured live)") +
+            " · " + (blob.size / 1024).toFixed(0) + " KB";
+
+        showPhotoPreview();
+
+        camOpenBtn.hidden = true;
+        camRetakeBtn.hidden = false;
+
+        verifyBtn.hidden = false;
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "🛡️ Verify Photo";
+    };
+
+    reader.onerror = function() {
+        if (selectionVersion !== photoSelectionVersion) return;
+
+        resetPhotoState();
+
+        showBanner(
+            "fail",
+            "Image loading failed",
+            "Please capture or upload the photo again."
+        );
+    };
+
+    reader.readAsDataURL(blob);
+}
+
+// ---------------- Camera buttons ----------------
+
+camOpenBtn.addEventListener("click", openCamera);
+
+camRetakeBtn.addEventListener("click", function() {
+    resetPhotoState();
+    openCamera();
+});
+
+// ---------------- Capture photo ----------------
+
+camCaptureBtn.addEventListener("click", function() {
+    if (!camVideo.videoWidth || !camVideo.videoHeight) {
+        showBanner("warn", "Camera is starting", "Please wait and press Capture again.");
+        return;
+    }
+
+    const scale = Math.min(
+        1,
+        MAX_PHOTO_SIDE / Math.max(camVideo.videoWidth, camVideo.videoHeight)
+    );
+
+    camCanvas.width = Math.round(camVideo.videoWidth * scale);
+    camCanvas.height = Math.round(camVideo.videoHeight * scale);
+
+    const context = camCanvas.getContext("2d");
+    context.drawImage(camVideo, 0, 0, camCanvas.width, camCanvas.height);
+
+    camCanvas.toBlob(function(blob) {
+        if (!blob) {
+            showBanner("fail", "Capture failed", "Could not capture the photo. Please try again.");
+            return;
+        }
+        setPhoto(blob, "CAMERA", "capture.jpg");
+    }, "image/jpeg", 0.9);
+});
+
+// ---------------- Gallery upload ----------------
+
+document.getElementById("galleryInput").addEventListener("change", async function() {
+    const file = this.files && this.files[0];
+    this.value = "";
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+        showBanner("fail", "Invalid image", "Only JPEG or PNG photos are accepted.");
+        return;
+    }
+
+    try {
+        const blob = await shrinkPhoto(file);
+
+        if (blob.size > 5 * 1024 * 1024) {
+            showBanner("fail", "Photo too large", "Please choose a photo smaller than 5 MB after resizing.");
+            return;
+        }
+
+        setPhoto(blob, "GALLERY", file.name);
+
+    } catch (error) {
+        console.error(error);
+        showBanner("fail", "Image error", "Unable to process this photo.");
+    }
+});
+
+// ---------------- Shrink large photos ----------------
+
+async function shrinkPhoto(file) {
+    if (file.size <= 1.5 * 1024 * 1024 || !window.createImageBitmap) {
+        return file;
+    }
+
+    let bitmap;
+
+    try {
+        bitmap = await createImageBitmap(file);
+
+        const scale = Math.min(
+            1,
+            MAX_PHOTO_SIDE / Math.max(bitmap.width, bitmap.height)
+        );
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(resolve, "image/jpeg", 0.9);
+        });
+
+        return blob || file;
+
+    } catch (error) {
+        console.error("Photo resizing error:", error);
+        return file;
+
+    } finally {
+        if (bitmap && bitmap.close) bitmap.close();
+    }
+}
+
+// ---------------- Verify food image ----------------
+
+verifyBtn.addEventListener("click", async function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!photoBlob || !photoDataUrl) {
+        showBanner("fail", "No photo selected", "Please capture or upload a food photo first.");
+        return;
+    }
+
+    // Guarantee the preview is visible the instant the user clicks Verify.
+    keepPhotoPreviewVisible();
+
+    const token = localStorage.getItem("foodsyncToken");
+
+    if (!token) {
+        showBanner("fail", "Session expired", "Please log out and sign in again.");
+        return;
+    }
+
+    const currentVersion = photoSelectionVersion;
+    const currentBlob = photoBlob;
+    const currentDataUrl = photoDataUrl;
+
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "Verifying food image...";
+
+    // Hide only the message banner — NOT the preview.
+    banner.hidden = true;
+
+    // Re-assert preview visibility after hiding the banner.
+    keepPhotoPreviewVisible();
+
+    const fd = new FormData();
+    fd.append("image", currentBlob, photoSource === "CAMERA" ? "capture.jpg" : "photo.jpg");
+    fd.append("captureSource", photoSource);
+
+    try {
+        const res = await fetch(`${API}/donations/verify-image`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}` },
+            body: fd
+        });
+
+        if (currentVersion !== photoSelectionVersion || currentBlob !== photoBlob) {
+            return;
+        }
+
+        if (res.status === 401 || res.status === 403) {
+            throw new Error("Your session expired. Please log out and sign in again.");
+        }
+
+        let data = {};
+        try {
+            data = await res.json();
+        } catch (ignored) {
+            throw new Error("The server returned an invalid verification response.");
+        }
+
+        if (currentVersion !== photoSelectionVersion || currentBlob !== photoBlob) {
+            return;
+        }
+
+        const labels = (data.labels && data.labels.length)
+            ? "Detected: " + data.labels.slice(0, 5).join(", ")
+            : "";
+
+        if (res.ok && data.verified && data.verificationId) {
+            verified = true;
+            verificationId = data.verificationId;
+            submitButton.disabled = false;
+
+            photoDataUrl = currentDataUrl;
+            showPhotoPreview();
+
+            showBanner(
+                data.heldForReview ? "warn" : "ok",
+                (data.heldForReview ? "⏳ " : "✅ ") + (data.title || "Photo Verified"),
+                " " + (data.message || "Your food photo has been verified."),
+                labels
+            );
+
+            verifyBtn.hidden = false;
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = "✓ Photo Verified";
+
+        } else {
+            verified = false;
+            verificationId = null;
+            submitButton.disabled = true;
+
+            photoDataUrl = currentDataUrl;
+            showPhotoPreview();
+
+            showBanner(
+                "fail",
+                "❌ " + (data.title || "Image Verification Failed"),
+                " " + (data.message || "This photo could not be verified. Please capture another food photo."),
+                (labels ? labels + " · " : "") + "Tap Retake to capture a new photo."
+            );
+
+            verifyBtn.hidden = false;
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "🛡️ Verify Photo";
+        }
+
+    } catch (err) {
+        if (currentVersion !== photoSelectionVersion) return;
+
+        console.error("Photo verification error:", err);
+
+        verified = false;
+        verificationId = null;
+        submitButton.disabled = true;
+
+        photoDataUrl = currentDataUrl;
+        showPhotoPreview();
+
+        showBanner(
+            "fail",
+            "Image Verification Failed",
+            err.message === "Failed to fetch"
+                ? "Cannot connect to the FoodSync server. Check that the backend is running."
+                : " " + err.message
+        );
+
+        verifyBtn.hidden = false;
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "🛡️ Verify Photo";
+
+    } finally {
+        if (currentVersion === photoSelectionVersion) {
+            // HARD guarantee: preview visible, image src intact, no blink.
+            keepPhotoPreviewVisible();
+
+            verifyBtn.hidden = false;
+            if (verified && verificationId) {
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = "✓ Photo Verified";
+            } else {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "🛡️ Verify Photo";
+            }
+        }
+    }
+});
+
+
+// Pickup point from donor GPS
+document.getElementById("useGpsBtn").addEventListener("click", function() {
+
+    const note = document.getElementById("gpsNote");
+
+    if (!("geolocation" in navigator)) {
+
+        note.textContent =
+            "GPS is not supported by this browser. The delivery map will use the address text instead.";
+
+        return;
+    }
+
+    note.textContent = "Getting your GPS location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        pos => {
+
+            pickupLat = pos.coords.latitude;
+            pickupLng = pos.coords.longitude;
+
+            note.textContent =
+                "📍 Pickup GPS saved (" +
+                pickupLat.toFixed(5) + ", " +
+                pickupLng.toFixed(5) +
+                ", accuracy ±" +
+                Math.round(pos.coords.accuracy) + " m)";
+        },
+
+        err => {
+
+            pickupLat = pickupLng = null;
+
+            note.textContent = err.code === 1
+                ? "Location permission denied. The map will use the address text instead."
+                : "GPS unavailable right now. The map will use the address text instead.";
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
+
+window.addEventListener("beforeunload", stopCamera);
+
+// Submit donation
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const donorEmail = getDonorEmail();
+
+    if (!donorEmail) {
+
+        message.className = "error";
+
+        message.textContent =
+            "Donor login email not found. Please login again.";
+
+        return;
+    }
+
+    const donorName =
+        document.getElementById("donorName").value.trim();
+
+    const foodName =
+        document.getElementById("foodName").value.trim();
+
+    const quantity =
+        Number(document.getElementById("quantity").value);
+
+    const location =
+        document.getElementById("location").value.trim();
+
+    const preparedAt =
+        document.getElementById("preparedAt").value;
+
+    const expiryTime =
+        document.getElementById("expiryTime").value;
+
+    if (quantity <= 0) {
+
+        message.className = "error";
+        message.textContent = "Please enter a valid quantity.";
+
+        return;
+    }
+
+    if (new Date(expiryTime) <= new Date(preparedAt)) {
+
+        message.className = "error";
+
+        message.textContent =
+            "Expiry time must be later than preparation time.";
+
+        return;
+    }
+
+    if (!verified || !verificationId) {
+
+        message.className = "error";
+
+        message.textContent =
+            "Please capture a food photo and verify it before submitting.";
+
+        return;
+    }
+
+    const token = localStorage.getItem("foodsyncToken");
+
+    if (!token) {
+
+        message.className = "error";
+
+        message.textContent =
+            "Your session expired. Please log out and sign in again.";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("donorName", donorName);
+    formData.append("donorEmail", donorEmail);
+    formData.append("foodName", foodName);
+    formData.append("quantity", String(quantity));
+    formData.append("location", location);
+    formData.append("preparedAt", preparedAt);
+    formData.append("expiryTime", expiryTime);
+    formData.append("verificationId", String(verificationId));
+
+    if (pickupLat != null && pickupLng != null) {
+
+        formData.append("pickupLat", String(pickupLat));
+        formData.append("pickupLng", String(pickupLng));
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting verified donation...";
+
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch(`${API}/donations/with-image`, {
+
+            method: "POST",
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: formData
+        });
+
+        if (response.status === 401) {
+
+            throw new Error(
+                "Your session expired. Please log out and sign in again."
+            );
+        }
+
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch (ignored) {}
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || "Unable to submit donation."
+            );
+        }
+
+        message.className =
+            data.heldForReview ? "error" : "success";
+
+        message.textContent =
+            (data.heldForReview ? "⏳ " : "✓ ") +
+            (data.message || "Food donation submitted successfully!");
+
+        // Clear the photo only after successful donation submission.
+        form.reset();
+
+        resetPhotoState();
+
+        pickupLat = pickupLng = null;
+
+        document.getElementById("gpsNote").textContent =
+            'Tip: tap "Use my GPS" while you are at the pickup place so the delivery map shows the exact point.';
+
+        loadDonorRequestsAndDeliveries();
+
+    } catch (error) {
+
+        message.className = "error";
+
+        message.textContent =
+            error.message === "Failed to fetch"
+                ? "Cannot connect to FoodSync server. Check your backend."
+                : error.message;
+
+        console.error(error);
+
+    } finally {
+
+        // If submission fails, preserve the verified photo and allow retry.
+        submitButton.disabled = !verified;
+
+        submitButton.textContent = "Submit Food Donation";
+    }
+
+});
+
+// Load donor requests and deliveries
+async function loadDonorRequestsAndDeliveries() {
+
+    const container =
+        document.getElementById("donorDeliveriesList");
+
+    const email = getDonorEmail();
+
+    const token = localStorage.getItem("foodsyncToken");
+
+    if (!email) {
+
+        container.innerHTML =
+            "<p>Please login again to view requests and deliveries.</p>";
+
+        return;
+    }
+
+    try {
+
+        const [reqRes, donRes] = await Promise.all([
+
+            fetch(
+                `${API}/food-requests/donor?email=${encodeURIComponent(email)}`
+            ),
+
+            fetch(`${API}/donations`)
+        ]);
+
+        if (!reqRes.ok) {
+
+            throw new Error("Unable to load food requests.");
+        }
+
+        const requests = await reqRes.json();
+
+        const donations = donRes.ok
+            ? await donRes.json()
+            : [];
+
+        const donationMap = new Map(
+            donations.map(d => [d.id, d])
+        );
+
+        let deliveries = [];
+        let agents = [];
+        let authNotice = "";
+
+        if (token) {
+
+            const [delRes, agentRes] = await Promise.all([
+
+                fetch(`${API}/deliveries/my`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }),
+
+                fetch(`${API}/delivery-agents/available`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                })
+            ]);
+
+            if (delRes.status === 401) {
+
+                authNotice =
+                    "Your session expired. Please logout and sign in again to assign or track deliveries.";
+
+            } else {
+
+                if (delRes.ok) {
+                    deliveries = await delRes.json();
+                }
+
+                if (agentRes.ok) {
+                    agents = await agentRes.json();
+                }
+            }
+
+        } else {
+
+            authNotice =
+                "Please logout and sign in again to assign delivery agents and view live tracking.";
+        }
+
+        const deliveryByRequest = new Map(
+            deliveries.map(d => [d.foodRequestId, d])
+        );
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+
+            container.innerHTML = authNotice
+                ? `<p style="color:#8b641d;">${escapeHTML(authNotice)}</p><p style="margin-top:8px;">No NGO food requests received for your donations yet.</p>`
+                : "<p>No NGO food requests received for your donations yet.</p>";
+
+            return;
+        }
+
+        container.innerHTML = authNotice
+            ? `<p style="color:#8b641d; margin-bottom:10px;">${escapeHTML(authNotice)}</p>`
+            : "";
+
+        requests.forEach(req => {
+
+            const donation = donationMap.get(req.donationId);
+
+            const delivery = deliveryByRequest.get(req.id);
+
+            const statusUpper =
+                (req.status || "PENDING").toUpperCase();
+
+            const card = document.createElement("div");
+
+            card.className = "req-card";
+
+            const foodTitle = donation
+                ? donation.foodName
+                : `Donation #${req.donationId}`;
+
+            const pickupLoc = donation
+                ? donation.location
+                : "Not specified";
+
+            let html = `
+                <div class="req-card-top">
+                    <strong>${escapeHTML(foodTitle)} — Requested by ${escapeHTML(req.ngoName || "NGO")}</strong>
+                    <span class="req-badge">${escapeHTML(statusUpper)}</span>
+                </div>
+
+                <p style="font-size:13px; color:#556359; line-height:1.6;">
+                    <strong>NGO Email:</strong> ${escapeHTML(req.contactEmail || "-")} |
+                    <strong>Requested:</strong> ${escapeHTML(req.requestedQuantity)} |
+                    <strong>Approved:</strong> ${escapeHTML(req.approvedQuantity ?? 0)} |
+                    <strong>Pickup:</strong> ${escapeHTML(pickupLoc)}
+                </p>
+            `;
+
+            if (statusUpper === "PENDING") {
+
+                html += `
+                    <div class="req-actions">
+
+                        <button type="button" class="req-btn"
+                            onclick="approveFoodRequest(${req.id}, ${req.requestedQuantity})">
+                            ✓ Approve Request
+                        </button>
+
+                        <button type="button" class="req-btn reject"
+                            onclick="rejectFoodRequest(${req.id})">
+                            ✕ Reject
+                        </button>
+
+                    </div>
+                `;
+
+            } else if (
+                statusUpper === "APPROVED" ||
+                statusUpper === "PARTIALLY_APPROVED"
+            ) {
+
+                if (delivery) {
+
+                    html += `
+                        <div style="margin-top:10px; font-size:13px; color:#26332b;">
+                            <strong>Delivery Agent:</strong> ${escapeHTML(delivery.agentName)} (${escapeHTML(delivery.agentContactNumber)}) |
+                            <strong>Delivery Status:</strong> ${escapeHTML(delivery.statusLabel)}
+                        </div>
+
+                        ${window.FoodSyncDeliveryTracker
+                            ? window.FoodSyncDeliveryTracker.renderStageBar(delivery.statusStep)
+                            : ""}
+
+                        <div style="font-size:13px; color:#167c45; font-weight:600; margin-top:6px;">
+                            ${escapeHTML(delivery.etaMessage || "")}
+                        </div>
+
+                        <div class="req-actions">
+
+                            <button type="button" class="req-btn"
+                                onclick="window.FoodSyncDeliveryTracker.openModal(${delivery.id}, localStorage.getItem('foodsyncToken'))">
+                                🗺️ Track Live Delivery
+                            </button>
+
+                        </div>
+                    `;
+
+                } else if (token && !authNotice) {
+
+                    if (agents.length > 0) {
+
+                        const options = agents.map(a =>
+                            `<option value="${a.id}">${escapeHTML(a.name)} (${escapeHTML(a.contactNumber)})</option>`
+                        ).join("");
+
+                        html += `
+                            <div class="req-actions">
+
+                                <select id="agentSelect-${req.id}">
+                                    <option value="">Select delivery agent...</option>
+                                    ${options}
+                                </select>
+
+                                <button type="button" class="req-btn"
+                                    onclick="assignDeliveryAgent(${req.id})">
+                                    Assign Delivery Agent
+                                </button>
+
+                            </div>
+                        `;
+
+                    } else {
+
+                        html += `
+                            <p style="margin-top:10px; font-size:13px; color:#8b641d;">
+                                No active delivery agents registered yet.
+
+                                <a href="delivery-dashboard.html" target="_blank"
+                                   style="color:#167c45; font-weight:bold;">
+                                    Open Delivery Agent Portal
+                                </a>
+                                to register an agent.
+                            </p>
+                        `;
+                    }
+                }
+            }
+
+            card.innerHTML = html;
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+
+        console.error("Donor deliveries error:", error);
+
+        container.innerHTML =
+            `<p style="color:#c62828;">${escapeHTML(error.message)}</p>`;
+    }
+}
+
+// Approve food request
+async function approveFoodRequest(requestId, requestedQuantity) {
+
+    const qtyInput = prompt(
+        `Enter quantity to approve (1 to ${requestedQuantity}):`,
+        String(requestedQuantity)
+    );
+
+    if (qtyInput === null) return;
+
+    const approvedQuantity = Number(qtyInput);
+
+    if (
+        !Number.isInteger(approvedQuantity) ||
+        approvedQuantity <= 0 ||
+        approvedQuantity > requestedQuantity
+    ) {
+
+        alert(
+            "Please enter a valid whole number within the requested quantity."
+        );
+
+        return;
+    }
+
+    try {
+
+        const res = await fetch(
+            `${API}/food-requests/${requestId}/approve`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    approvedQuantity
+                })
+            }
+        );
+
+        if (!res.ok) {
+
+            const err = await res.json().catch(() => ({}));
+
+            throw new Error(
+                err.message || "Could not approve request."
+            );
+        }
+
+        alert(
+            "Food request approved! You can now assign a delivery agent."
+        );
+
+        await loadDonorRequestsAndDeliveries();
+
+    } catch (err) {
+
+        alert(err.message);
+    }
+}
+
+// Reject food request
+async function rejectFoodRequest(requestId) {
+
+    if (
+        !confirm("Are you sure you want to reject this food request?")
+    ) {
+        return;
+    }
+
+    try {
+
+        const res = await fetch(
+            `${API}/food-requests/${requestId}/reject`,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (!res.ok) {
+
+            const err = await res.json().catch(() => ({}));
+
+            throw new Error(
+                err.message || "Could not reject request."
+            );
+        }
+
+        alert("Food request rejected.");
+
+        await loadDonorRequestsAndDeliveries();
+
+    } catch (err) {
+
+        alert(err.message);
+    }
+}
+
+// Assign delivery agent
+async function assignDeliveryAgent(requestId) {
+
+    const token = localStorage.getItem("foodsyncToken");
+
+    const selectEl =
+        document.getElementById(`agentSelect-${requestId}`);
+
+    const deliveryAgentId =
+        selectEl ? Number(selectEl.value) : 0;
+
+    if (!token) {
+
+        alert(
+            "Please logout and sign in again to assign a delivery agent."
+        );
+
+        return;
+    }
+
+    if (!deliveryAgentId) {
+
+        alert("Please select a delivery agent first.");
+
+        return;
+    }
+
+    try {
+
+        const res = await fetch(
+            `${API}/deliveries/assign`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+
+                body: JSON.stringify({
+                    foodRequestId: requestId,
+                    deliveryAgentId: deliveryAgentId
+                })
+            }
+        );
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+
+            throw new Error(
+                data.message || "Failed to assign delivery agent."
+            );
+        }
+
+        alert(
+            `Delivery agent ${data.agentName} assigned successfully!`
+        );
+
+        await loadDonorRequestsAndDeliveries();
+
+    } catch (err) {
+
+        alert(err.message);
+    }
+}
+
+// Initial loading
+loadDonorRequestsAndDeliveries();
+
+// Refresh requests and deliveries every 10 seconds
+setInterval(loadDonorRequestsAndDeliveries, 10000);
+
+</script>
+
+</body>
+</html>

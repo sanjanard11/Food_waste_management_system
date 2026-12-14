@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿FoodSync | Delivery Agent Portal</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+body {
+    background: #f4f7f5;
+    color: #26332b;
+}
+header {
+    background: #167c45;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.header-actions button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    background: white;
+    color: #167c45;
+    font-weight: bold;
+    cursor: pointer;
+}
+.container {
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+    margin-bottom: 22px;
+}
+h1, h2 {
+    color: #164b32;
+    margin-bottom: 10px;
+}
+.subtitle {
+    color: #657168;
+    margin-bottom: 22px;
+}
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.tab-btn {
+    padding: 10px 18px;
+    border: 1px solid #cde0d2;
+    background: #f2f8f3;
+    color: #167c45;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.tab-btn.active {
+    background: #167c45;
+    color: white;
+    border-color: #167c45;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.form-group {
+    margin-bottom: 12px;
+}
+.form-group.full {
+    grid-column: 1 / -1;
+}
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d7e2da;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.btn {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #167c45;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn:hover {
+    background: #115e34;
+}
+.btn-secondary {
+    background: #e9f3ec;
+    color: #167c45;
+}
+.btn-secondary:hover {
+    background: #d7ecdd;
+}
+.btn-danger {
+    background: #c62828;
+    color: white;
+}
+.msg {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #c62828;
+}
+.msg.ok {
+    color: #167c45;
+}
+.delivery-item {
+    border: 1px solid #e1ebe3;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    background: #fcfffd;
+}
+.delivery-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.badge {
+    background: #e1f5e7;
+    color: #167c45;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #49574d;
+}
+.actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    align-items: center;
+}
+.consent-banner {
+    background: #eef8f1;
+    border: 1px solid #cce6d4;
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.hidden {
+    display: none;
+}
+@media (max-width: 650px) {
+    .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🌿 FoodSync Delivery</div>
+    <div class="header-actions">
+        <button type="button" onclick="window.location.href='login.html'">Main Login</button>
+        <button type="button" id="logoutBtn" class="hidden" onclick="logoutAgent()">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Auth Section -->
+    <section id="authSection" class="card" style="max-width:560px; margin: 20px auto;">
+        <h1>Delivery Agent Portal</h1>
+        <p class="subtitle">Sign in or register as an authorized FoodSync delivery agent.</p>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
+            <button type="button" class="tab-btn" id="registerTabBtn" onclick="switchTab('register')">Register Agent</button>
+        </div>
+
+        <form id="agentLoginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="agent@example.com">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Sign In</button>
+            <div id="loginMsg" class="msg"></div>
+        </form>
+
+        <form id="agentRegisterForm" class="hidden">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" required placeholder="Agent full name">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Contact Number</label>
+                    <input type="text" id="regPhone" required placeholder="Phone number">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="agent@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="regVehicle">Vehicle Info (Optional)</label>
+                    <input type="text" id="regVehicle" placeholder="e.g. Bike / Van">
+                </div>
+                <div class="form-group full">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" minlength="6" required placeholder="Min 6 characters">
+                </div>
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Create Delivery Agent Account</button>
+            <div id="regMsg" class="msg"></div>
+        </form>
+    </section>
+
+    <!-- Active Deliveries Dashboard -->
+    <section id="portalSection" class="hidden">
+        <div class="card">
+            <div class="delivery-top">
+                <div>
+                    <h1>Welcome, <span id="agentNameHeading">Agent</span>!</h1>
+                    <p class="subtitle" style="margin-bottom:0;">
+                        Contact: <span id="agentPhoneHeading"></span> | Update delivery progress and share location only while delivering.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="loadDeliveries()">↻ Refresh Deliveries</button>
+            </div>
+            <div id="deliveryActionMsg" class="msg ok hidden"></div>
+        </div>
+
+        <div id="deliveriesContainer">
+            <div class="card">Loading assigned deliveries...</div>
+        </div>
+    </section>
+</div>
+
+<script src="./delivery-tracker.js"></script>
+<script>
+const API = "http://localhost:8080/api";
+let watchIds = {};
+
+function getAgentToken() {
+    return localStorage.getItem("foodsyncDeliveryToken");
+}
+
+function getAgentInfo() {
+    try {
+        return JSON.parse(localStorage.getItem("foodsyncDeliveryAgent") || "null");
+    } catch {
+        return null;
+    }
+}
+
+function switchTab(tab) {
+    const isLogin = tab === "login";
+    document.getElementById("agentLoginForm").classList.toggle("hidden", !isLogin);
+    document.getElementById("agentRegisterForm").classList.toggle("hidden", isLogin);
+    document.getElementById("loginTabBtn").classList.toggle("active", isLogin);
+    document.getElementById("registerTabBtn").classList.toggle("active", !isLogin);
+}
+
+function showPortalIfLoggedIn() {
+    const token = getAgentToken();
+    const agent = getAgentInfo();
+    const loggedIn = Boolean(token && agent);
+
+    document.getElementById("authSection").classList.toggle("hidden", loggedIn);
+    document.getElementById("portalSection").classList.toggle("hidden", !loggedIn);
+    document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+
+    if (loggedIn) {
+        document.getElementById("agentNameHeading").textContent = agent.name || "Delivery Agent";
+        document.getElementById("agentPhoneHeading").textContent = agent.contactNumber || "-";
+        loadDeliveries();
+    }
+}
+
+function logoutAgent() {
+    Object.values(watchIds).forEach(id => navigator.geolocation?.clearWatch(id));
+    watchIds = {};
+    localStorage.removeItem("foodsyncDeliveryToken");
+    localStorage.removeItem("foodsyncDeliveryAgent");
+    showPortalIfLoggedIn();
+}
+
+document.getElementById("agentLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("loginMsg");
+    msg.className = "msg";
+    msg.textContent = "";
+
+    try {
+        const res = await fetch(`${API}/delivery-agents/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: document.getElementById("loginEmail").value.trim(),
+                password: document.getElementById("loginPassword").value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Login failed.");
+
+        localStorage.setItem("foodsyncDeliveryToken", data.authToken);
+        localStorage.setItem("foodsyncDeliveryAgent", JSON.stringify({
+            agentId: data.agentId,
+            name: data.name,
+            email: data.email,
+            contactNumber: data.contactNumber
+        }));
+        showPortalIfLoggedIn();
+    } catch (err) {
+        msg.textContent = err.message;
+    }
+});
+
+document.getElementById("agentRegisterForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("regMsg");
+    msg.className = "msg";
+    msg.textContent = "";
+
+    try {
+        const res = await fetch(`${API}/delivery-agents/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: document.getElementById("regName").value.trim(),
+                contactNumber: document.getElementById("regPhone").value.trim(),
+                email: document.getElementById("regEmail").value.trim(),
+                vehicleInfo: document.getElementById("regVehicle").value.trim(),
+                password: document.getElementById("regPassword").value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Registration failed.");
+
+        msg.className = "msg ok";
+        msg.textContent = "Account created! Please switch to Sign In.";
+        document.getElementById("agentRegisterForm").reset();
+    } catch (err) {
+        msg.textContent = err.message;
+    }
+});
+
+function isDeliveredStatus(status) {
+    return status === "DELIVERED" || status === "DELIVERY_COMPLETED";
+}
+
+async function loadDeliveries() {
+    const token = getAgentToken();
+    const container = document.getElementById("deliveriesContainer");
+    if (!token) return;
+
+    try {
+        const res = await fetch(`${API}/deliveries/my`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (res.status === 401) {
+            logoutAgent();
+            return;
+        }
+        const list = await res.json();
+        if (!Array.isArray(list) || list.length === 0) {
+            container.innerHTML = `<div class="card">No deliveries assigned to you yet.</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        list.forEach(d => {
+            const delivered = isDeliveredStatus(d.status);
+            if (delivered && watchIds[d.id] != null) {
+                navigator.geolocation?.clearWatch(watchIds[d.id]);
+                delete watchIds[d.id];
+            }
+
+            // After a page reload the browser forgets its GPS watcher: start it again
+            // when sharing is still switched on and the delivery is not finished.
+            if (d.trackingEnabled && !delivered && watchIds[d.id] == null) {
+                startWatch(d.id);
+            }
+
+            const card = document.createElement("div");
+            card.className = "card delivery-item";
+
+            const nextStages = delivered
+                ? []
+                : window.FoodSyncDeliveryTracker.STAGES.filter(s => s.step > d.statusStep);
+
+            const donorInfo = [d.donorName, d.donorEmail, d.donorPhone ? `📞 ${d.donorPhone}` : ""]
+                .filter(Boolean).join(" · ") || "-";
+            const ngoInfo = [d.ngoName, d.ngoEmail, d.ngoPhone ? `📞 ${d.ngoPhone}` : ""]
+                .filter(Boolean).join(" · ") || "-";
+
+            card.innerHTML = `
+                <div class="delivery-top">
+                    <h3>${escapeText(d.foodName || "Food Delivery")} (#${d.id})</h3>
+                    <span class="badge">${escapeText(d.statusLabel)}</span>
+                </div>
+                <div class="details-grid">
+                    <div><strong>Donor Details:</strong> ${escapeText(donorInfo)}</div>
+                    <div><strong>Pickup Location:</strong> ${escapeText(d.pickupLocation || "-")}</div>
+                    <div><strong>Receiver / NGO:</strong> ${escapeText(ngoInfo)}</div>
+                    <div><strong>Delivery Location:</strong> ${escapeText(d.dropLocation || "-")}</div>
+                    <div><strong>Food Quantity:</strong> ${escapeText(d.approvedQuantity ?? "-")} units</div>
+                    <div><strong>ETA:</strong> ${escapeText(d.etaMessage || "-")}</div>
+                </div>
+                ${window.FoodSyncDeliveryTracker.renderStageBar(d.statusStep)}
+                <div class="actions-row" id="stageActions-${d.id}"></div>
+                <div class="consent-banner">
+                    <div>
+                        <strong>Location Tracking:</strong>
+                        ${delivered
+                            ? "Completed — tracking stopped."
+                            : (d.trackingEnabled ? "Active (permission granted)" : "Off — requires your permission")}
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;" id="trackingBtns-${d.id}"></div>
+                    <div id="gpsStatus-${d.id}" style="margin-top:8px; font-size:13px; font-weight:600;"></div>
+                </div>
+            `;
+
+            const stageActions = card.querySelector(`#stageActions-${d.id}`);
+            nextStages.forEach(st => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                if (st.key === "DELIVERED") {
+                    btn.className = "btn";
+                    btn.textContent = "✓ Mark as Delivered";
+                    btn.onclick = () => updateDeliveryStatus(d.id, st.key, btn, d);
+                } else {
+                    btn.className = st.step === d.statusStep + 1 ? "btn" : "btn btn-secondary";
+                    btn.textContent = `Mark: ${st.label}`;
+                    btn.onclick = () => updateDeliveryStatus(d.id, st.key, btn, d);
+                }
+                stageActions.appendChild(btn);
+            });
+
+            const mapBtn = document.createElement("button");
+            mapBtn.type = "button";
+            mapBtn.className = "btn btn-secondary";
+            mapBtn.textContent = "🗺️ View Live Map";
+            mapBtn.onclick = () => window.FoodSyncDeliveryTracker.openModal(d.id, getAgentToken());
+            stageActions.appendChild(mapBtn);
+
+            const trackingBtns = card.querySelector(`#trackingBtns-${d.id}`);
+            if (!delivered) {
+                if (!d.trackingEnabled) {
+                    const enableBtn = document.createElement("button");
+                    enableBtn.type = "button";
+                    enableBtn.className = "btn";
+                    enableBtn.textContent = "📍 Grant Permission & Share Live Location";
+                    enableBtn.onclick = () => enableLocationSharing(d.id);
+                    trackingBtns.appendChild(enableBtn);
+                } else {
+                    const disableBtn = document.createElement("button");
+                    disableBtn.type = "button";
+                    disableBtn.className = "btn btn-danger";
+                    disableBtn.textContent = "Stop Location Sharing";
+                    disableBtn.onclick = () => disableLocationSharing(d.id);
+                    trackingBtns.appendChild(disableBtn);
+                }
+            }
+
+            container.appendChild(card);
+
+            if (delivered) {
+                setGpsStatus(d.id, "✅ Delivered — location sharing stopped.", false);
+            } else if (gpsText[d.id]) {
+                setGpsStatus(d.id, gpsText[d.id].text, gpsText[d.id].bad);
+            }
+        });
+    } catch (err) {
+        container.innerHTML = `<div class="card" style="color:#c62828;">Error loading deliveries: ${escapeText(err.message)}</div>`;
+    }
+}
+
+function escapeText(val) {
+    return String(val ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+}
+
+async function updateDeliveryStatus(deliveryId, statusKey, btn, deliveryObj) {
+    if (statusKey === "DELIVERED") {
+        const food = deliveryObj?.foodName || "this food donation";
+        const ngo = deliveryObj?.ngoName || deliveryObj?.ngoEmail || "the NGO/receiver";
+        const qty = deliveryObj?.approvedQuantity ?? "-";
+        const confirmed = confirm(
+            `Confirm that you have handed over ${food} (${qty} units) to ${ngo}?\n\n` +
+            `This will mark the delivery as DELIVERED and notify the Admin and Donor.`
+        );
+        if (!confirmed) return;
+    }
+
+    const token = getAgentToken();
+    const actionMsg = document.getElementById("deliveryActionMsg");
+    if (btn) btn.disabled = true;
+
+    try {
+        const res = await fetch(`${API}/deliveries/${deliveryId}/status`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ status: statusKey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Status update failed.");
+
+        if (isDeliveredStatus(statusKey) && watchIds[deliveryId] != null) {
+            navigator.geolocation?.clearWatch(watchIds[deliveryId]);
+            delete watchIds[deliveryId];
+        }
+
+        if (actionMsg && statusKey === "DELIVERED") {
+            actionMsg.textContent = `✅ Delivery #${deliveryId} marked as DELIVERED! Admin and Donor have been notified.`;
+            actionMsg.className = "msg ok";
+        }
+
+        await loadDeliveries();
+
+        if ((statusKey === "FOOD_PICKED_UP" || statusKey === "ON_THE_WAY")
+                && watchIds[deliveryId] == null
+                && confirm("Share your live location with the donor and NGO until the delivery is completed?")) {
+            await enableLocationSharing(deliveryId);
+        }
+    } catch (err) {
+        alert(err.message);
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function enableLocationSharing(deliveryId) {
+    if (!("geolocation" in navigator)) {
+        alert("Geolocation is not supported by this browser.");
+        return;
+    }
+    const token = getAgentToken();
+
+    try {
+        const res = await fetch(`${API}/deliveries/${deliveryId}/tracking-consent`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ enabled: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Could not enable tracking.");
+
+        startWatch(deliveryId);
+
+        await loadDeliveries();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function disableLocationSharing(deliveryId) {
+    if (watchIds[deliveryId] != null) {
+        navigator.geolocation?.clearWatch(watchIds[deliveryId]);
+        delete watchIds[deliveryId];
+    }
+    const token = getAgentToken();
+    try {
+        await fetch(`${API}/deliveries/${deliveryId}/tracking-consent`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ enabled: false })
+        });
+        await loadDeliveries();
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// ---------------- real GPS sharing (Geolocation API watchPosition) ----------------
+const lastSent = {};
+const gpsText = {};
+
+function setGpsStatus(deliveryId, text, bad) {
+    gpsText[deliveryId] = { text, bad };
+    const el = document.getElementById(`gpsStatus-${deliveryId}`);
+    if (el) {
+        el.textContent = text;
+        el.style.color = bad ? "#c62828" : "#167c45";
+    }
+}
+
+function distanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function startWatch(deliveryId) {
+    if (!("geolocation" in navigator)) {
+        setGpsStatus(deliveryId, "This browser does not support GPS location.", true);
+        return;
+    }
+    if (watchIds[deliveryId] != null) {
+        navigator.geolocation.clearWatch(watchIds[deliveryId]);
+    }
+    setGpsStatus(deliveryId, "Getting GPS signal... (allow location access if the browser asks)", false);
+
+    watchIds[deliveryId] = navigator.geolocation.watchPosition(
+        pos => handlePosition(deliveryId, pos),
+        err => handleGeoError(deliveryId, err),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    );
+}
+
+function handleGeoError(deliveryId, err) {
+    if (err.code === 1) {            // PERMISSION_DENIED
+        alert("Location permission was denied, so live tracking is switched off.\n" +
+              "Allow location access for this site (lock icon in the address bar) and press Share again.");
+        disableLocationSharing(deliveryId);
+    } else if (err.code === 2) {     // POSITION_UNAVAILABLE
+        setGpsStatus(deliveryId, "GPS unavailable - move to an open area. Still trying...", true);
+    } else {                         // TIMEOUT
+        setGpsStatus(deliveryId, "GPS is slow to respond - still trying...", true);
+    }
+}
+
+async function handlePosition(deliveryId, pos) {
+    const { latitude, longitude, accuracy } = pos.coords;
+    const now = Date.now();
+    const prev = lastSent[deliveryId];
+
+    // do not flood the server: at most every 4 s, and only if moved 8 m (or 20 s passed)
+    if (prev) {
+        const moved = distanceMeters(prev.lat, prev.lng, latitude, longitude);
+        if (now - prev.t < 4000 || (moved < 8 && now - prev.t < 20000)) return;
+    }
+
+    const ok = await sendLocation(deliveryId, latitude, longitude, accuracy);
+    if (ok) {
+        lastSent[deliveryId] = { lat: latitude, lng: longitude, t: now };
+        setGpsStatus(deliveryId,
+            `Sharing live ✓ ${new Date().toLocaleTimeString()} (accuracy ±${Math.round(accuracy)} m)`, false);
+    }
+}
+
+async function sendLocation(deliveryId, lat, lng, accuracy) {
+    const token = getAgentToken();
+    if (!token) return false;
+    try {
+        const res = await fetch(`${API}/deliveries/${deliveryId}/location`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                latitude: lat,
+                longitude: lng,
+                accuracyMeters: accuracy
+            })
+        });
+
+        if (res.ok) return true;
+
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+            setGpsStatus(deliveryId, "Session expired - please sign in again.", true);
+        } else if (res.status === 400 || res.status === 403) {
+            // delivery finished or sharing switched off on the server: stop the watcher
+            if (watchIds[deliveryId] != null) {
+                navigator.geolocation?.clearWatch(watchIds[deliveryId]);
+                delete watchIds[deliveryId];
+            }
+            setGpsStatus(deliveryId, data.message || "Location sharing stopped.", true);
+        } else {
+            setGpsStatus(deliveryId, "Server problem - will retry with the next GPS update.", true);
+        }
+        return false;
+    } catch (err) {
+        setGpsStatus(deliveryId, "Network problem - will retry with the next GPS update.", true);
+        return false;
+    }
+}
+
+showPortalIfLoggedIn();
+</script>
+</body>
+</html>

@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿FoodSync - NGO Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f5;
+    color: #26332b;
+}
+
+header {
+    background: #167c45;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.bell {
+    position: relative;
+    cursor: pointer;
+    font-size: 27px;
+    background: transparent;
+    border: 0;
+    color: white;
+}
+
+.badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 12px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #69756d;
+    margin-bottom: 25px;
+}
+
+.notification-panel {
+    display: none;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 12px #00000012;
+}
+
+.notification {
+    padding: 15px 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.notification.unread {
+    background: #eef8f0;
+}
+
+.notification small {
+    display: block;
+    color: #777;
+    margin-top: 7px;
+}
+
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.food-card {
+    background: white;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+.food-card h3 {
+    color: #167c45;
+    margin-bottom: 12px;
+}
+
+.food-card p {
+    margin: 9px 0;
+    color: #555;
+}
+
+.status {
+    display: inline-block;
+    background: #e1f5e7;
+    color: #167c45;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.request-btn, .action-btn {
+    background: #167c45;
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.action-btn {
+    background: #555;
+}
+
+.empty {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    color: #777;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+header > button:not(.bell) {
+    background: white;
+    color: #167c45;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+header > button:not(.bell):hover {
+    background: #e1f5e7;
+}
+
+.ngo-delivery-section {
+    margin-top: 34px;
+    background: white;
+    border-radius: 13px;
+    padding: 24px;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+.ngo-delivery-card {
+    border: 1px solid #dce8df;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 14px;
+    background: #fbfdfb;
+}
+
+.ngo-delivery-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌿FoodSync</div>
+  <button onclick="window.location.href='index.html'">
+    🏠Open FoodSync Home
+</button>
+    
+
+<button onclick="logout()">Logout</button>
+<button class="bell" onclick="openNotifications()"
+            aria-label="Notifications">
+        🔔
+        <span class="badge" id="notificationBadge"
+              style="display:none">0</span>
+    </button>
+
+
+<button onclick="enableFoodSyncNotifications()">
+    Enable FoodSync Notifications
+</button>
+
+</header>
+
+<div class="container">
+
+    <h1>Welcome, <span id="ngoName">NGO</span>!</h1>
+    <p class="subtitle">
+        Discover available food donations and help reduce food waste.
+    </p>
+
+    <div class="notification-panel" id="notificationPanel">
+        <h2>Notifications</h2>
+        <div id="notificationList"></div>
+
+        <button class="action-btn" onclick="markAllRead()">
+            Mark all as read
+        </button>
+    </div>
+
+    <h2 style="margin-bottom:18px;">Available Food</h2>
+
+    <div class="food-grid" id="foodList">
+        <div class="empty">Loading available food...</div>
+    </div>
+
+    <div class="ngo-delivery-section">
+        <div class="ngo-delivery-top">
+            <div>
+                <h2 style="color:#167c45;">🚚 My Food Requests & Delivery Tracking</h2>
+                <p style="color:#69756d; font-size:14px;">
+                    Track approved requests, assigned delivery agent details, live location, and estimated arrival.
+                </p>
+            </div>
+            <button type="button" class="request-btn" style="margin-top:0;" onclick="loadNgoRequestsAndDeliveries()">
+                ↻ Refresh Tracking
+            </button>
+        </div>
+        <div id="ngoDeliveriesList" style="margin-top:12px; color:#69756d;">
+            Loading your requests and deliveries...
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    FoodSync - Rescue Food. Share Hope. Reduce Waste.
+</footer>
+
+<script src="./delivery-tracker.js"></script>
+<script>
+
+const API = "http://localhost:8080/api";
+
+const ngoId =
+    localStorage.getItem("ngoId") ||
+    sessionStorage.getItem("ngoId");
+
+const ngoName =
+    localStorage.getItem("ngoName") ||
+    sessionStorage.getItem("ngoName") ||
+    "NGO";
+
+document.getElementById("ngoName").textContent = ngoName;
+
+if (!ngoId) {
+    document.getElementById("notificationList").textContent =
+        "Please log in through your NGO account first.";
+}
+
+
+async function loadFood() {
+    const foodList = document.getElementById("foodList");
+
+    try {
+        const response = await fetch(`${API}/donations`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load donations");
+        }
+
+        const donations = await response.json();
+
+        const available = donations.filter(food =>
+            ["AVAILABLE", "PARTIALLY_ALLOCATED"]
+            .includes((food.status || "").toUpperCase()) &&
+            Number(food.remainingQuantity) > 0
+        );
+
+        if (available.length === 0) {
+            foodList.innerHTML =
+                '<div class="empty">No available food donations right now.</div>';
+            return;
+        }
+
+        foodList.innerHTML = "";
+
+        available.forEach(food => {
+            const card = document.createElement("div");
+            card.className = "food-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "ðŸš " + food.foodName;
+
+            const donor = document.createElement("p");
+            donor.textContent = "Donor: " + (food.donorName || "Not provided");
+
+            const quantity = document.createElement("p");
+            quantity.textContent =
+                "Quantity: " + food.remainingQuantity;
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + (food.location || "Not provided");
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiry: " + (food.expiryTime || "Not provided");
+
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = food.status;
+
+            const requestButton = document.createElement("button");
+            requestButton.className = "request-btn";
+            requestButton.textContent = "Request Food";
+
+            requestButton.onclick = () => requestFood(food);
+
+            card.append(
+                title,
+                donor,
+                quantity,
+                location,
+                expiry,
+                status,
+                requestButton
+            );
+
+            foodList.appendChild(card);
+        });
+
+    } catch (error) {
+        foodList.innerHTML =
+            '<div class="empty">Unable to connect to FoodSync server. Please check that Spring Boot is running.</div>';
+
+        console.error(error);
+    }
+}
+
+async function requestFood(food) {
+
+    const email =
+        localStorage.getItem("foodsyncEmail") ||
+        sessionStorage.getItem("foodsyncEmail");
+
+    if (!ngoId || !email) {
+        alert("Please login through your NGO account again.");
+        return;
+    }
+
+    const requestedQuantity = Number(
+        prompt(
+            `Available quantity: ${food.remainingQuantity}\nEnter quantity you need:`
+        )
+    );
+
+    if (!Number.isInteger(requestedQuantity) ||
+        requestedQuantity <= 0) {
+        alert("Please enter a valid quantity.");
+        return;
+    }
+
+    if (requestedQuantity > Number(food.remainingQuantity)) {
+        alert("Requested quantity cannot exceed available quantity.");
+        return;
+    }
+
+    const request = {
+        donationId: food.id,
+        ngoId: Number(ngoId),
+        ngoName: ngoName,
+        contactEmail: email,
+        requestedQuantity: requestedQuantity,
+        message: "Food requested by " + ngoName
+    };
+
+    try {
+
+        const response = await fetch(`${API}/food-requests`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(request)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to submit food request."
+            );
+        }
+
+        alert("Food request submitted successfully!");
+        loadNgoRequestsAndDeliveries();
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+
+async function loadNotifications() {
+    if (!ngoId) return;
+
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}`
+        );
+
+        if (!response.ok) throw new Error("Notification loading failed");
+
+        const notifications = await response.json();
+
+const unread = notifications.filter(n => !(n.isRead ?? n.read ?? false)).length;
+        const badge = document.getElementById("notificationBadge");
+
+        badge.textContent = unread;
+        badge.style.display = unread > 0 ? "block" : "none";
+
+        const list = document.getElementById("notificationList");
+
+        if (notifications.length === 0) {
+            list.innerHTML = "<p>No notifications yet.</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        notifications.forEach(notification => {
+            const item = document.createElement("div");
+            item.className = "notification" +
+((notification.isRead ?? notification.read ?? false) ? "" : " unread");
+            const title = document.createElement("strong");
+            title.textContent = notification.title;
+
+            const message = document.createElement("p");
+            message.textContent = notification.message;
+
+            const date = document.createElement("small");
+            date.textContent = notification.createdAt
+                ? new Date(notification.createdAt).toLocaleString()
+                : "";
+
+            item.append(title, message, date);
+
+if (!(notification.isRead ?? notification.read ?? false)) {              
+      const button = document.createElement("button");
+                button.className = "action-btn";
+                button.textContent = "Mark as read";
+
+                button.onclick = () =>
+                    markOneRead(notification.id);
+
+                item.appendChild(button);
+            }
+
+            list.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("Notification error:", error);
+    }
+}
+
+async function openNotifications() {
+    if (!ngoId) {
+        alert("Please log in through your NGO account.");
+        return;
+    }
+
+    document.getElementById("notificationPanel").style.display = "block";
+
+    await loadNotifications();
+}
+
+async function markOneRead(id) {
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}/read/${id}`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) throw new Error("Unable to mark notification as read");
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function markAllRead() {
+    try {
+        const response = await fetch(
+            `${API}/notifications/ngo/${ngoId}/read-all`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) throw new Error("Unable to update notifications");
+
+        await loadNotifications();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function escapeNgoText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+}
+
+async function loadNgoRequestsAndDeliveries() {
+    const container = document.getElementById("ngoDeliveriesList");
+    const email =
+        localStorage.getItem("foodsyncEmail") ||
+        sessionStorage.getItem("foodsyncEmail") || "";
+    const token = localStorage.getItem("foodsyncToken");
+
+    if (!ngoId) {
+        container.innerHTML = "<p>Please log in through your NGO account to view your requests and deliveries.</p>";
+        return;
+    }
+
+    try {
+        const [reqRes, donRes] = await Promise.all([
+            fetch(`${API}/food-requests/ngo/${ngoId}?email=${encodeURIComponent(email)}`),
+            fetch(`${API}/donations`)
+        ]);
+
+        if (!reqRes.ok) {
+            throw new Error("Unable to load your food requests.");
+        }
+
+        const requests = await reqRes.json();
+        const donations = donRes.ok ? await donRes.json() : [];
+        const donationMap = new Map(donations.map(d => [d.id, d]));
+
+        let deliveries = [];
+        let authNotice = "";
+
+        if (token) {
+            const delRes = await fetch(`${API}/deliveries/my`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            if (delRes.status === 401) {
+                authNotice = "Your session expired. Please logout and sign in again to view live delivery tracking.";
+            } else if (delRes.ok) {
+                deliveries = await delRes.json();
+            }
+        } else {
+            authNotice = "Please logout and sign in again to view live delivery tracking.";
+        }
+
+        const deliveryByRequest = new Map(deliveries.map(d => [d.foodRequestId, d]));
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+            container.innerHTML = authNotice
+                ? `<p style="color:#8b641d;">${escapeNgoText(authNotice)}</p><p style="margin-top:8px;">You have not submitted any food requests yet.</p>`
+                : "<p>You have not submitted any food requests yet.</p>";
+            return;
+        }
+
+        container.innerHTML = authNotice
+            ? `<p style="color:#8b641d; margin-bottom:10px;">${escapeNgoText(authNotice)}</p>`
+            : "";
+
+        requests.forEach(req => {
+            const donation = donationMap.get(req.donationId);
+            const delivery = deliveryByRequest.get(req.id);
+            const statusUpper = (req.status || "PENDING").toUpperCase();
+
+            const card = document.createElement("div");
+            card.className = "ngo-delivery-card";
+
+            const foodName = donation ? donation.foodName : `Donation #${req.donationId}`;
+            const donorName = donation ? donation.donorName : "Donor";
+            const pickupLoc = donation ? donation.location : "Not provided";
+
+            let html = `
+                <div class="ngo-delivery-top">
+                    <strong>${escapeNgoText(foodName)} (from ${escapeNgoText(donorName)})</strong>
+                    <span class="status" style="margin:0;">${escapeNgoText(statusUpper)}</span>
+                </div>
+                <p style="font-size:13px; color:#555; line-height:1.6;">
+                    <strong>Requested:</strong> ${escapeNgoText(req.requestedQuantity)} |
+                    <strong>Approved:</strong> ${escapeNgoText(req.approvedQuantity ?? 0)} |
+                    <strong>Pickup:</strong> ${escapeNgoText(pickupLoc)}
+                </p>
+            `;
+
+            if (delivery) {
+                html += `
+                    <div style="margin-top:10px; font-size:13px; color:#26332b;">
+                        <strong>Delivery Agent:</strong> ${escapeNgoText(delivery.agentName)} (${escapeNgoText(delivery.agentContactNumber)}) |
+                        <strong>Stage:</strong> ${escapeNgoText(delivery.statusLabel)}
+                    </div>
+                    ${window.FoodSyncDeliveryTracker ? window.FoodSyncDeliveryTracker.renderStageBar(delivery.statusStep) : ""}
+                    <div style="font-size:13px; color:#167c45; font-weight:600; margin-top:6px;">
+                        ${escapeNgoText(delivery.etaMessage || "")}
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+                        <button type="button" class="request-btn" style="margin-top:0;"
+                                onclick="window.FoodSyncDeliveryTracker.openModal(${delivery.id}, localStorage.getItem('foodsyncToken'))">
+                            🗺️ Track Live Delivery
+                        </button>
+                        ${(delivery.status !== "DELIVERED" && delivery.status !== "DELIVERY_COMPLETED") ? `
+                        <button type="button" class="action-btn" style="margin-top:0;"
+                                onclick="setNgoDestinationCoords(${delivery.id})">
+                            📍 Set NGO Drop-off GPS (for ETA)
+                        </button>` : ""}
+                    </div>
+                `;
+            } else if (statusUpper === "APPROVED" || statusUpper === "PARTIALLY_APPROVED") {
+                html += `<p style="margin-top:8px; font-size:13px; color:#69756d;">Approved — waiting for donor to assign a delivery agent.</p>`;
+            }
+
+            card.innerHTML = html;
+            container.appendChild(card);
+        });
+    } catch (error) {
+        console.error("NGO deliveries error:", error);
+        container.innerHTML = `<p style="color:#c62828;">${escapeNgoText(error.message)}</p>`;
+    }
+}
+
+function setNgoDestinationCoords(deliveryId) {
+    const token = localStorage.getItem("foodsyncToken");
+    if (!token) {
+        alert("Please logout and sign in again.");
+        return;
+    }
+    if (!("geolocation" in navigator)) {
+        alert("Geolocation is not supported by this browser.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            try {
+                const res = await fetch(`${API}/deliveries/${deliveryId}/destination`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        destinationLat: pos.coords.latitude,
+                        destinationLng: pos.coords.longitude
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.message || "Could not update destination coordinates.");
+                alert("NGO drop-off coordinates saved for ETA calculation!");
+                await loadNgoRequestsAndDeliveries();
+            } catch (err) {
+                alert(err.message);
+            }
+        },
+        (err) => {
+            alert("Location permission denied or unavailable: " + err.message);
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+    );
+}
+
+// Refresh food and notification data every 10 seconds
+loadFood();
+loadNotifications();
+loadNgoRequestsAndDeliveries();
+
+setInterval(() => {
+    loadFood();
+    loadNotifications();
+    loadNgoRequestsAndDeliveries();
+}, 10000);
+function logout() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+
+<script src="./firebase-notifications.js"></script>
+
+</body>
+</html>
+

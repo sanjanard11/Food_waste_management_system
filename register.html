@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSync | Create Account</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            background: #f4f8f5;
+        }
+
+        .left-panel {
+            width: 52%;
+            background: linear-gradient(145deg, #126b38, #218b4c);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 70px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .brand span {
+            color: #b8f0c9;
+        }
+
+        .left-panel h2 {
+            font-size: 39px;
+            line-height: 1.25;
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+
+        .left-panel p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #e0f2e6;
+            max-width: 460px;
+        }
+
+        .features {
+            margin-top: 38px;
+            line-height: 2.5;
+            font-size: 15px;
+            color: #effff3;
+        }
+
+        .circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -100px;
+            bottom: -100px;
+        }
+
+        .circle.two {
+            width: 450px;
+            height: 450px;
+            right: -170px;
+            bottom: -170px;
+        }
+
+        .right-panel {
+            width: 48%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 35px 42px;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(20, 70, 40, 0.09);
+        }
+
+        .login-card h1 {
+            font-size: 28px;
+            color: #183d28;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #78847c;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #354b3c;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            height: 47px;
+            border: 1px solid #dce5de;
+            border-radius: 9px;
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+            background: #fcfdfc;
+            color: #26382c;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #218b4c;
+            box-shadow: 0 0 0 3px rgba(33,139,76,0.10);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #218b4c;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 9px;
+            background: #218b4c;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+
+        .login-button:hover {
+            background: #176b38;
+        }
+
+        .login-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #message {
+            min-height: 20px;
+            margin-top: 13px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #89948c;
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: #218b4c;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 850px) {
+            body {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                width: 100%;
+                padding: 35px 25px;
+                min-height: 230px;
+            }
+
+            .left-panel h2 {
+                font-size: 27px;
+            }
+
+            .left-panel p {
+                font-size: 14px;
+            }
+
+            .features {
+                display: none;
+            }
+
+            .right-panel {
+                width: 100%;
+                padding: 25px 16px;
+            }
+
+            .login-card {
+                padding: 30px 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="left-panel">
+
+        <div class="brand">🌿Food<span>Sync</span></div>
+
+        <h2>Connecting Surplus Food With Those Who Need It.</h2>
+
+        <p>
+            A smarter way to reduce food waste, coordinate food donations
+            and connect donors with verified NGOs.
+        </p>
+
+        <div class="features">
+            ✓ Manage food donations<br>
+            ✓ Connect with verified NGOs<br>
+            ✓ Track requests and notifications
+        </div>
+
+        <div class="circle"></div>
+        <div class="circle two"></div>
+
+    </section>
+
+    <section class="right-panel">
+
+        <div class="login-card">
+
+            <h1>Create Account</h1>
+
+            <p class="subtitle">
+                Join FoodSync and get started today.
+            </p>
+
+            <form id="registerForm">
+
+                <div class="form-group">
+                    <label for="role">Account Type</label>
+                    <select id="role" required>
+                        <option value="">Select your account type</option>
+                        <option value="ADMIN">Administrator</option>
+                        <option value="DONOR">Food Donor</option>
+                        <option value="NGO">NGO / Receiver</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full Name / Organization Name</label>
+                    <input type="text" id="name"
+                           placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email"
+                           placeholder="Enter your email"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input type="password" id="password"
+                               placeholder="Create a password"
+                               minlength="6"
+                               autocomplete="new-password" required>
+
+                        <button type="button"
+                                class="toggle-password"
+                                id="togglePassword">
+                            SHOW
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-button"
+                        id="registerButton">
+                    Create Account
+                </button>
+
+                <p id="message" role="alert"></p>
+
+            </form>
+
+            <div class="footer">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+                <br><br>
+                FoodSync © 2026<br>
+                Rescue Food. Share Hope. Reduce Waste.
+            </div>
+
+        </div>
+
+    </section>
+
+<script>
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click", function() {
+    const showing = passwordInput.type === "text";
+    passwordInput.type = showing ? "password" : "text";
+    togglePassword.textContent = showing ? "SHOW" : "HIDE";
+});
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const role = document.getElementById("role").value;
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+
+    const endpoints = {
+        ADMIN: "http://localhost:8080/api/admin/register",
+        DONOR: "http://localhost:8080/api/donors/register",
+        NGO: "http://localhost:8080/api/ngos/register"
+    };
+
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+    message.style.color = "#c62828";
+    message.textContent = "";
+
+    try {
+        const response = await fetch(endpoints[role], {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                ngoName: name,
+                donorName: name,
+                adminName: name,
+                name: name,
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Registration failed.");
+        }
+
+        message.style.color = "#218b4c";
+
+        message.textContent = role === "NGO"
+            ? "NGO account created. Please wait for admin verification."
+            : "Account created successfully. Please sign in.";
+
+        form.reset();
+
+    } catch (error) {
+        message.style.color = "#c62828";
+        message.textContent = error.message === "Failed to fetch"
+            ? "Cannot connect to FoodSync server."
+            : error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+</script>
+
+</body>
+</html>

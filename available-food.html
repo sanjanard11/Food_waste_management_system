@@ -1,0 +1,1510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Food | FoodSync</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Existing FoodSync design */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            max-width: 1200px;
+            margin: auto;
+            padding: 22px 24px;
+        }
+
+        .brand {
+            color: #175c3b;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+       
+        .navbar nav {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    flex-wrap: wrap;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.navbar nav a {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #34463a !important;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+        .navbar a {
+            color: #34463a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .navbar a:hover {
+            color: #216746;
+        }
+
+        .hero {
+            max-width: 1152px;
+            margin: 18px auto 35px;
+            padding: 48px 36px;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #e5f0e5, #f2f7ed);
+            border: 1px solid #dce7dc;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: #216746;
+            background: #fff;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            color: #164b32;
+            font-size: clamp(32px, 5vw, 46px);
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            max-width: 650px;
+            color: #526457;
+            font-size: 16px;
+        }
+
+        .toolbar {
+            max-width: 1152px;
+            margin: 0 auto 24px;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar h2 {
+            margin: 0;
+            padding: 0;
+            text-align: left;
+            color: #24372b;
+            font-size: 26px;
+        }
+
+        .toolbar p {
+            color: #718076;
+            margin-top: 5px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 230px;
+            margin: 0;
+            background: #fff;
+        }
+
+        .food-grid {
+            max-width: 1152px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .food-card {
+            background: #fff;
+            border: 1px solid #e0e7df;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 5px 22px rgba(27, 63, 41, 0.045);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .food-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(27, 63, 41, 0.09);
+        }
+
+        .food-card:focus-visible {
+            outline: 3px solid #216746;
+            outline-offset: 3px;
+        }
+
+        .food-details-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .food-details-modal.hidden {
+            display: none !important;
+        }
+
+        .food-details-content {
+            background: #fff;
+            width: 100%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px;
+            border-radius: 18px;
+            box-sizing: border-box;
+        }
+
+        .food-details-content h2 {
+            color: #175c3b;
+            margin-top: 0;
+        }
+
+        .food-details-content .details {
+            margin: 20px 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .modal-actions button,
+        .edit-form-actions button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .request-food-button,
+        .save-edit-button {
+            background: #216746;
+            color: #fff;
+        }
+
+        .close-details-button,
+        .close-edit-button {
+            background: #e9eee9;
+            color: #24372b;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .food-icon {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #edf5ed;
+            font-size: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 30px;
+            background: #e5f5e9;
+            color: #216746;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .food-card h3 {
+            margin: 0 0 8px;
+            color: #24372b;
+            font-size: 21px;
+            overflow-wrap: anywhere;
+        }
+
+        .donor {
+            color: #718076;
+            font-size: 13px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .details {
+            display: grid;
+            gap: 13px;
+            padding: 16px 0;
+            border-top: 1px solid #edf0eb;
+            border-bottom: 1px solid #edf0eb;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .detail-label {
+            color: #718076;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #34463a;
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .expiry {
+            margin-top: 16px;
+            padding: 11px 12px;
+            border-radius: 8px;
+            background: #fff7e8;
+            color: #8b641d;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            max-width: 700px;
+            margin: 20px auto 45px;
+            padding: 42px 24px;
+            text-align: center;
+            border: 1px dashed #cbd9cd;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 8px;
+            color: #164b32;
+        }
+
+        .empty-state p {
+            color: #718076;
+        }
+
+        .notice {
+            max-width: 1152px;
+            margin: 16px auto;
+            padding: 0 24px;
+            color: #718076;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 28px 20px;
+            background: #164b32;
+            color: #fff;
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Edit form: uses the existing FoodSync colours */
+        .edit-donation-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f5f8f4;
+            border: 1px solid #dce7dc;
+            border-radius: 12px;
+        }
+
+        .edit-donation-form.visible {
+            display: block;
+        }
+
+        .edit-donation-form h3 {
+            color: #175c3b;
+            margin: 0 0 16px;
+        }
+
+        .edit-donation-form label {
+            display: block;
+            margin: 12px 0 6px;
+            color: #34463a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .edit-donation-form input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #cbd9cd;
+            border-radius: 7px;
+            background: #fff;
+            font: inherit;
+        }
+
+        .edit-form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 900px) {
+            .food-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+
+            .navbar nav {
+                gap: 14px;
+            }
+
+            .hero {
+                margin: 12px;
+                padding: 30px 22px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+                padding: 0 16px;
+            }
+
+            .toolbar-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .food-grid {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+            }
+
+            .notice {
+                padding: 0 16px;
+            }
+
+            .food-details-content {
+                padding: 20px;
+            }
+        }
+
+        /* ===== Real donor photograph on each food card (added) ===== */
+        .card-photo {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #eef2ee;
+            border: 1px solid #e0e7df;
+        }
+
+        .card-photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+        }
+
+        .card-photo.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px;
+            color: #8a988f;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .photo-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            background: rgba(10, 16, 12, 0.92);
+            cursor: zoom-out;
+        }
+
+        .photo-lightbox.hidden { display: none !important; }
+
+        .photo-lightbox img {
+            max-width: min(1100px, 100%);
+            max-height: 82vh;
+            border-radius: 10px;
+            object-fit: contain;
+            background: #111;
+        }
+
+        .photo-lightbox p {
+            margin: 0;
+            color: #e3ece6;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .photo-lightbox button {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="brand">🌿 FoodSync</a>
+
+    <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="available-food.html">Available Food</a>
+        <a href="test-api.html">Donate Food</a>
+        <a href="donation-history.html">Donation History</a>
+        <a href="food-requests.html">Food Requests</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <span class="eyebrow">FoodSync Rescue Network</span>
+        <h1>Good food should never go to waste.</h1>
+        <p>
+            Discover surplus food shared by restaurants, hostels,
+            event organizers and local donors. FoodSync helps connect
+            available donations with organizations that can distribute
+            food to people in need.
+        </p>
+    </section>
+
+    <section class="toolbar">
+        <div>
+            <h2>Available food donations</h2>
+            <p id="countText">Connecting to the donation network...</p>
+        </div>
+
+        <div class="toolbar-actions">
+            <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search food or location..."
+                aria-label="Search food or location"
+            >
+
+            <button type="button" id="refreshButton">↻ Refresh</button>
+        </div>
+    </section>
+
+    <p class="notice" id="message" role="status" aria-live="polite">
+        Loading available donations...
+    </p>
+
+    <section
+        class="food-grid"
+        id="foodGrid"
+        aria-label="Food donation cards">
+    </section>
+
+    <section class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">🥗</div>
+        <h3 id="emptyTitle">No donations found</h3>
+        <p id="emptyDescription">
+            Check back later for new food donations.
+        </p>
+    </section>
+
+    <section
+        id="foodDetailsModal"
+        class="food-details-modal hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailFoodName">
+
+        <div class="food-details-content">
+            <h2 id="detailFoodName">Food Details</h2>
+            <p id="detailDonor"></p>
+
+            <div class="details">
+                <div class="detail-row">
+                    <span class="detail-label">Quantity</span>
+                    <span class="detail-value" id="detailQuantity"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value" id="detailLocation"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Prepared at</span>
+                    <span class="detail-value" id="detailPreparedAt"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Expiry time</span>
+                    <span class="detail-value" id="detailExpiry"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value" id="detailStatus"></span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button
+                    type="button"
+                    id="requestFoodButton"
+                    class="request-food-button">
+                    Request Food
+                </button>
+
+                <button
+                    type="button"
+                    id="editDonationButton"
+                    class="request-food-button">
+                    Edit Donation
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelDonationButton"
+                    class="close-details-button">
+                    Cancel Donation
+                </button>
+
+                <button
+                    type="button"
+                    id="closeDetailsButton"
+                    class="close-details-button">
+                    Close
+                </button>
+            </div>
+
+            <!-- Edit form -->
+            <form id="editDonationForm" class="edit-donation-form">
+                <h3>Edit Food Donation</h3>
+
+                <label for="editDonorName">
+                    Restaurant / Donor Name
+                </label>
+                <input
+                    type="text"
+                    id="editDonorName"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="editFoodName">Food Name</label>
+                <input
+                    type="text"
+                    id="editFoodName"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="editQuantity">Quantity</label>
+                <input
+                    type="number"
+                    id="editQuantity"
+                    min="1"
+                    step="1"
+                    required
+                >
+
+                <label for="editLocation">Location</label>
+                <input
+                    type="text"
+                    id="editLocation"
+                    maxlength="250"
+                    required
+                >
+
+                <label for="editPreparedAt">
+                    Prepared Date and Time
+                </label>
+                <input
+                    type="datetime-local"
+                    id="editPreparedAt"
+                    required
+                >
+
+                <label for="editExpiryTime">
+                    Expiry Date and Time
+                </label>
+                <input
+                    type="datetime-local"
+                    id="editExpiryTime"
+                    required
+                >
+
+                <div class="edit-form-actions">
+                    <button type="submit" class="save-edit-button">
+                        Save Changes
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelEditFormButton"
+                        class="close-edit-button">
+                        Close Edit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>FoodSync — Rescue Food. Share Hope. Reduce Waste.</p>
+</footer>
+
+<div id="photoLightbox" class="photo-lightbox hidden" role="dialog" aria-modal="true" aria-label="Food photo">
+    <button type="button" id="photoLightboxClose" aria-label="Close photo">&times;</button>
+    <img id="photoLightboxImg" alt="">
+    <p id="photoLightboxCaption"></p>
+</div>
+
+<script>
+    const API_URL = "http://localhost:8080/api/donations";
+
+    const foodGrid = document.getElementById("foodGrid");
+    const message = document.getElementById("message");
+    const countText = document.getElementById("countText");
+    const searchInput = document.getElementById("searchInput");
+    const emptyState = document.getElementById("emptyState");
+    const emptyTitle = document.getElementById("emptyTitle");
+    const emptyDescription = document.getElementById("emptyDescription");
+
+    let allDonations = [];
+    let selectedDonation = null;
+
+    function createElement(tag, text, className) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+
+        if (className) {
+            element.className = className;
+        }
+
+        return element;
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return "Not provided";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString([], {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    // Convert a backend date to the datetime-local input format.
+    function toDateTimeLocal(value) {
+        if (!value) {
+            return "";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        const localDate = new Date(
+            date.getTime() - date.getTimezoneOffset() * 60000
+        );
+
+        return localDate.toISOString().slice(0, 16);
+    }
+
+    // ---- real donor photograph, read from the donation record returned by /api/donations ----
+    const IMAGE_ORIGIN = "http://localhost:8080";
+
+    function donationImageSrc(donation) {
+        const value = donation.imageUrl;
+
+        if (!value || typeof value !== "string") {
+            return null;
+        }
+
+        if (/^https?:\/\//i.test(value)) {
+            return value;                                   // full URL stored
+        }
+
+        if (value.startsWith("/")) {
+            return IMAGE_ORIGIN + value;                    // /api/donations/images/<file>
+        }
+
+        return IMAGE_ORIGIN + "/api/donations/images/" + encodeURIComponent(value);   // bare file name
+    }
+
+    function buildCardPhoto(donation) {
+        const box = document.createElement("div");
+        box.className = "card-photo";
+
+        const src = donationImageSrc(donation);
+
+        if (!src) {
+            box.classList.add("empty");
+            box.textContent = "No photo uploaded";
+            return box;
+        }
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Photo of " + (donation.foodName || "the food") +
+            " by " + (donation.donorName || "the donor");
+        img.loading = "lazy";
+
+        img.addEventListener("click", event => {
+            event.stopPropagation();
+            openPhotoLightbox(
+                src,
+                (donation.foodName || "Food") + " - " + (donation.donorName || "")
+            );
+        });
+
+        img.addEventListener("error", () => {
+            box.replaceChildren();
+            box.classList.add("empty");
+            box.textContent = "Photo unavailable";
+        });
+
+        box.appendChild(img);
+        return box;
+    }
+
+    function openPhotoLightbox(src, caption) {
+        document.getElementById("photoLightboxImg").src = src;
+        document.getElementById("photoLightboxCaption").textContent = caption;
+        document.getElementById("photoLightbox").classList.remove("hidden");
+    }
+
+    function closePhotoLightbox() {
+        document.getElementById("photoLightbox").classList.add("hidden");
+        document.getElementById("photoLightboxImg").removeAttribute("src");
+    }
+
+    document.getElementById("photoLightbox")
+        .addEventListener("click", closePhotoLightbox);
+
+    // Escape closes the large photo first (and nothing else)
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            !document.getElementById("photoLightbox")
+                .classList.contains("hidden")
+        ) {
+            event.stopImmediatePropagation();
+            closePhotoLightbox();
+        }
+    }, true);
+
+    function createDonationCard(donation) {
+        const card = document.createElement("article");
+        card.className = "food-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute(
+            "aria-label",
+            "View details for " + (donation.foodName || "food donation")
+        );
+
+        card.addEventListener("click", () => {
+            openFoodDetails(donation);
+        });
+
+        card.addEventListener("keydown", event => {
+            if (
+                (event.key === "Enter" || event.key === " ") &&
+                event.target === card
+            ) {
+                event.preventDefault();
+                openFoodDetails(donation);
+            }
+        });
+
+        // the exact photo the donor uploaded for THIS donation
+        card.appendChild(buildCardPhoto(donation));
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        top.appendChild(
+            createElement("span", donation.status || "AVAILABLE", "status")
+        );
+
+        card.appendChild(top);
+
+        card.appendChild(
+            createElement("h3", donation.foodName || "Food Donation")
+        );
+
+        card.appendChild(
+            createElement(
+                "p",
+                "Donated by " + (donation.donorName || "Community Donor"),
+                "donor"
+            )
+        );
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        const rows = [
+            ["Quantity", donation.quantity != null
+                ? donation.quantity + " portions / units"
+                : "Not provided"],
+            ["Location", donation.location || "Not provided"],
+            ["Prepared at", formatDate(donation.preparedAt)]
+        ];
+
+        rows.forEach(([label, value]) => {
+            const row = document.createElement("div");
+            row.className = "detail-row";
+
+            row.appendChild(createElement("span", label, "detail-label"));
+            row.appendChild(createElement("span", value, "detail-value"));
+
+            details.appendChild(row);
+        });
+
+        card.appendChild(details);
+
+        card.appendChild(
+            createElement(
+                "div",
+                "Best before: " + formatDate(donation.expiryTime),
+                "expiry"
+            )
+        );
+
+        return card;
+    }
+
+    function renderDonations() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+
+        const filtered = allDonations.filter(donation => {
+            const searchableText = [
+                donation.foodName,
+                donation.location,
+                donation.donorName
+            ].join(" ").toLowerCase();
+
+            return searchableText.includes(searchTerm);
+        });
+
+        foodGrid.replaceChildren();
+
+        filtered.forEach(donation => {
+            foodGrid.appendChild(createDonationCard(donation));
+        });
+
+        countText.textContent =
+            filtered.length +
+            (filtered.length === 1
+                ? " donation available"
+                : " donations available");
+
+        emptyState.classList.toggle("hidden", filtered.length > 0);
+
+        if (filtered.length === 0) {
+            emptyTitle.textContent = searchTerm
+                ? "No matching donations"
+                : "No available donations yet";
+
+            emptyDescription.textContent = searchTerm
+                ? "Try searching with a different food name or location."
+                : "New donations will appear here when donors share surplus food.";
+        }
+    }
+
+    function openFoodDetails(donation) {
+        selectedDonation = donation;
+
+        document.getElementById("detailFoodName").textContent =
+            donation.foodName || "Food Donation";
+
+        document.getElementById("detailDonor").textContent =
+            "Donated by " + (donation.donorName || "Community Donor");
+
+        document.getElementById("detailQuantity").textContent =
+            donation.quantity != null
+                ? donation.quantity + " portions / units"
+                : "Not provided";
+
+        document.getElementById("detailLocation").textContent =
+            donation.location || "Not provided";
+
+        document.getElementById("detailPreparedAt").textContent =
+            formatDate(donation.preparedAt);
+
+        document.getElementById("detailExpiry").textContent =
+            formatDate(donation.expiryTime);
+
+        document.getElementById("detailStatus").textContent =
+            donation.status || "AVAILABLE";
+
+        document.getElementById("editDonationForm")
+            .classList.remove("visible");
+
+        document.getElementById("foodDetailsModal")
+            .classList.remove("hidden");
+
+        document.getElementById("closeDetailsButton").focus();
+    }
+
+    function closeFoodDetails() {
+        document.getElementById("foodDetailsModal")
+            .classList.add("hidden");
+
+        document.getElementById("editDonationForm")
+            .classList.remove("visible");
+    }
+
+    document.getElementById("closeDetailsButton")
+        .addEventListener("click", closeFoodDetails);
+
+    document.getElementById("foodDetailsModal")
+        .addEventListener("click", event => {
+            if (event.target.id === "foodDetailsModal") {
+                closeFoodDetails();
+            }
+        });
+
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            !document.getElementById("foodDetailsModal")
+                .classList.contains("hidden")
+        ) {
+            closeFoodDetails();
+        }
+    });
+
+    
+document.getElementById("requestFoodButton")
+    .addEventListener("click", async () => {
+
+        if (!selectedDonation) {
+            alert("Please select a food donation first.");
+            return;
+        }
+
+        const ngoName = prompt("Enter your NGO or receiver name:");
+        if (!ngoName || !ngoName.trim()) {
+            alert("NGO name is required.");
+            return;
+        }
+
+        const contactEmail = prompt("Enter your contact email:");
+        if (!contactEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+        const availableQuantity = Number(selectedDonation.quantity);
+
+        const quantityInput = prompt(
+            `Available quantity: ${availableQuantity}\n` +
+            "How much food do you want to request?"
+        );
+
+        if (quantityInput === null || quantityInput.trim() === "") {
+            return;
+        }
+
+        const requestedQuantity = Number(quantityInput);
+
+        if (
+            !Number.isInteger(requestedQuantity) ||
+            requestedQuantity <= 0 ||
+            requestedQuantity > availableQuantity
+        ) {
+            alert(
+                `Enter a whole number between 1 and ${availableQuantity}.`
+            );
+            return;
+        }
+
+        const message = prompt(
+            "Additional message (optional):"
+        ) || "";
+
+        const requestData = {
+            donationId: selectedDonation.id,
+            ngoName: ngoName.trim(),
+            contactEmail: contactEmail.trim(),
+            requestedQuantity: requestedQuantity,
+            message: message.trim()
+        };
+
+        const requestButton =
+            document.getElementById("requestFoodButton");
+
+        requestButton.disabled = true;
+        requestButton.textContent = "Submitting...";
+
+        try {
+            const response = await fetch(
+                "http://localhost:8080/api/food-requests",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(requestData)
+                }
+            );
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(
+                    `HTTP ${response.status}: ${errorText}`
+                );
+            }
+
+            const savedRequest = await response.json();
+
+            alert(
+                "Food request submitted successfully!\n\n" +
+                "Request ID: " + savedRequest.id + "\n" +
+                "Status: " + savedRequest.status
+            );
+
+        } catch (error) {
+            console.error("Food request error:", error);
+
+            alert(
+                "Could not submit the food request.\n\n" +
+                error.message +
+                "\n\nCheck that the Spring Boot backend is running."
+            );
+
+        } finally {
+            requestButton.disabled = false;
+            requestButton.textContent = "Request Food";
+        }
+    });
+
+
+    // Open Edit Donation form and populate all existing values.
+    document.getElementById("editDonationButton")
+        .addEventListener("click", () => {
+            if (!selectedDonation) {
+                alert("Please select a donation first.");
+                return;
+            }
+
+            document.getElementById("editDonorName").value =
+                selectedDonation.donorName || "";
+
+            document.getElementById("editFoodName").value =
+                selectedDonation.foodName || "";
+
+            document.getElementById("editQuantity").value =
+                selectedDonation.quantity ?? "";
+
+            document.getElementById("editLocation").value =
+                selectedDonation.location || "";
+
+            document.getElementById("editPreparedAt").value =
+                toDateTimeLocal(selectedDonation.preparedAt);
+
+            document.getElementById("editExpiryTime").value =
+                toDateTimeLocal(selectedDonation.expiryTime);
+
+            document.getElementById("editDonationForm")
+                .classList.add("visible");
+
+            document.getElementById("editDonorName").focus();
+        });
+
+    // Close the edit form without saving changes.
+    document.getElementById("cancelEditFormButton")
+        .addEventListener("click", () => {
+            document.getElementById("editDonationForm")
+                .classList.remove("visible");
+        });
+
+    // Save all edited donation fields.
+    document.getElementById("editDonationForm")
+        .addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!selectedDonation) {
+                alert("Please select a donation first.");
+                return;
+            }
+
+            const donorName =
+                document.getElementById("editDonorName").value.trim();
+
+            const foodName =
+                document.getElementById("editFoodName").value.trim();
+
+            const quantity = Number(
+                document.getElementById("editQuantity").value
+            );
+
+            const location =
+                document.getElementById("editLocation").value.trim();
+
+            const preparedAt =
+                document.getElementById("editPreparedAt").value;
+
+            const expiryTime =
+                document.getElementById("editExpiryTime").value;
+
+            if (
+                !donorName ||
+                !foodName ||
+                !location ||
+                !Number.isInteger(quantity) ||
+                quantity <= 0 ||
+                !preparedAt ||
+                !expiryTime
+            ) {
+                alert("Please enter valid details in every field.");
+                return;
+            }
+
+            if (new Date(expiryTime) <= new Date(preparedAt)) {
+                alert(
+                    "Expiry time must be after the preparation time."
+                );
+                return;
+            }
+
+            const saveButton =
+                document.querySelector("#editDonationForm button[type='submit']");
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+
+            // IMPORTANT: donorName is included so the restaurant name saves.
+            const updatedDonation = {
+                ...selectedDonation,
+                donorName: donorName,
+                foodName: foodName,
+                quantity: quantity,
+                location: location,
+                preparedAt: preparedAt,
+                expiryTime: expiryTime
+            };
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/${selectedDonation.id}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(updatedDonation)
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+
+                    throw new Error(
+                        `HTTP ${response.status}: ${errorText}`
+                    );
+                }
+
+                const savedDonation = await response.json();
+
+                selectedDonation = savedDonation;
+
+                document.getElementById("editDonationForm")
+                    .classList.remove("visible");
+
+                closeFoodDetails();
+
+                await loadDonations();
+
+                alert("Donation updated successfully!");
+
+            } catch (error) {
+                console.error("Edit donation error:", error);
+
+                alert(
+                    "Could not update the donation.\n" +
+                    error.message +
+                    "\nCheck the Java backend and browser Console."
+                );
+
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = "Save Changes";
+            }
+        });
+
+    // Cancel Donation: change status rather than deleting the record.
+    document.getElementById("cancelDonationButton")
+        .addEventListener("click", async () => {
+            if (!selectedDonation) {
+                alert("Please select a donation first.");
+                return;
+            }
+
+            if (
+                (selectedDonation.status || "").toUpperCase() === "CANCELLED"
+            ) {
+                alert("This donation is already cancelled.");
+                return;
+            }
+
+            const confirmed = confirm(
+                "Are you sure you want to cancel this donation?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const cancelButton =
+                document.getElementById("cancelDonationButton");
+
+            cancelButton.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/${selectedDonation.id}/cancel`,
+                    {
+                        method: "PUT"
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+
+                    throw new Error(
+                        `HTTP ${response.status}: ${errorText}`
+                    );
+                }
+
+                closeFoodDetails();
+
+                await loadDonations();
+
+                alert("Donation cancelled successfully!");
+
+            } catch (error) {
+                console.error("Cancel donation error:", error);
+
+                alert(
+                    "Could not cancel the donation.\n" +
+                    error.message +
+                    "\nCheck the Java controller and service."
+                );
+
+            } finally {
+                cancelButton.disabled = false;
+            }
+        });
+
+    
+
+async function loadDonations() {
+    message.textContent = "Loading available donations...";
+    countText.textContent = "Connecting to the donation network...";
+    foodGrid.replaceChildren();
+    emptyState.classList.add("hidden");
+
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error(
+                "Server returned HTTP " + response.status
+            );
+        }
+
+        const donations = await response.json();
+
+        if (!Array.isArray(donations)) {
+            throw new Error("Invalid donation API response.");
+        }
+
+        console.log("All donations received:", donations);
+
+        const now = new Date();
+
+        // Display only available food that has not expired.
+        allDonations = donations.filter(donation => {
+
+            const status = String(donation.status || "")
+                .trim()
+                .toUpperCase();
+
+            // Ignore cancelled or other inactive donations.
+            if (status !== "AVAILABLE") {
+                return false;
+            }
+
+            // Ignore donations without expiry time.
+            if (!donation.expiryTime) {
+                return false;
+            }
+
+            const expiry = new Date(donation.expiryTime);
+
+            // Ignore invalid expiry dates.
+            if (Number.isNaN(expiry.getTime())) {
+                return false;
+            }
+
+            // Expired food must not be available for requests.
+            return expiry.getTime() > now.getTime();
+        });
+
+        console.log(
+            "Active donations:",
+            allDonations
+        );
+
+        message.textContent =
+            `Checked ${donations.length} donation(s). ` +
+            `Showing ${allDonations.length} active donation(s) ` +
+            `with AVAILABLE status and a future expiry time.`;
+
+        renderDonations();
+
+        if (allDonations.length === 0) {
+            emptyTitle.textContent = "No active donations right now";
+
+            emptyDescription.textContent =
+                "There are no donations with AVAILABLE status " +
+                "and a future expiry time. Expired or cancelled " +
+                "donations cannot be requested. Add a new donation " +
+                "with a future expiry time.";
+        }
+
+    } catch (error) {
+
+        console.error("Loading donations failed:", error);
+
+        allDonations = [];
+        foodGrid.replaceChildren();
+
+        countText.textContent = "Unable to connect";
+
+        message.textContent =
+            "Could not load donations: " + error.message;
+
+        emptyState.classList.remove("hidden");
+
+        emptyTitle.textContent =
+            "Unable to load food donations";
+
+        emptyDescription.textContent =
+            "Check that your Spring Boot backend is running " +
+            "and your API connection is working.";
+    }
+}
+
+
+
+    searchInput.addEventListener("input", renderDonations);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadDonations);
+
+    loadDonations();
+</script>
+
+</body>
+</html>

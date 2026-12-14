@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Requests | FoodSync</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f8f4;
+            color: #24372b;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding: 22px 5%;
+            background: white;
+            border-bottom: 1px solid #e0e7df;
+        }
+
+        .brand {
+            color: #175c3b;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        nav a {
+            color: #34463a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        nav a:hover { color: #216746; }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            padding: 30px;
+            background: linear-gradient(120deg, #e5f0e5, #f2f7ed);
+            border: 1px solid #dce7dc;
+            border-radius: 18px;
+        }
+
+        h1 { color: #164b32; margin-top: 0; }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #e0e7df;
+            border-radius: 12px;
+        }
+
+        .summary-card p {
+            margin: 0 0 10px;
+            color: #718076;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+            color: #175c3b;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            border: 1px solid #e0e7df;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf0eb;
+        }
+
+        th {
+            background: #edf5ed;
+            color: #164b32;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e5f5e9;
+            color: #216746;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .message {
+            margin: 18px 0;
+            color: #526457;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #216746;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover { background: #164b32; }
+
+        .footer {
+            margin-top: 50px;
+            padding: 25px;
+            background: #164b32;
+            color: white;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .navbar { align-items: flex-start; flex-direction: column; }
+            .hero { padding: 22px; }
+        }
+    </style>
+</head>
+
+<body>
+<header class="navbar">
+    <a href="index.html" class="brand">🌿 FoodSync</a>
+    <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="available-food.html">Available Food</a>
+        <a href="test-api.html">Donate Food</a>
+        <a href="donation-history.html">Donation History</a>
+        <a href="food-requests.html">Food Requests</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <h1>Food Request Dashboard</h1>
+        <p>View food requests submitted by NGOs and authorized receivers.</p>
+        <button id="refreshButton" type="button">↻ Refresh Requests</button>
+    </section>
+
+    <section class="summary">
+        <div class="summary-card">
+            <p>Total Requests</p>
+            <strong id="totalCount">0</strong>
+        </div>
+        <div class="summary-card">
+            <p>Pending</p>
+            <strong id="pendingCount">0</strong>
+        </div>
+    </section>
+
+    <p class="message" id="message" role="status">
+        Loading requests...
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Donation ID</th>
+                    <th>NGO / Receiver</th>
+                    <th>Contact Email</th>
+                    <th>Quantity</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Requested At</th>
+                </tr>
+            </thead>
+            <tbody id="requestTableBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    FoodSync — Rescue Food. Share Hope. Reduce Waste.
+</footer>
+
+<script>
+   
+const API_URL = "http://localhost:8080/api/food-requests";
+
+const tableBody = document.getElementById("requestTableBody");
+const message = document.getElementById("message");
+
+function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "—";
+    row.appendChild(cell);
+}
+
+async function loadRequests() {
+    message.textContent = "Loading requests...";
+    tableBody.replaceChildren();
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP Error: " + response.status);
+        }
+
+        const requests = await response.json();
+
+        if (!Array.isArray(requests)) {
+            throw new Error("Invalid API response");
+        }
+
+        document.getElementById("totalCount").textContent =
+            requests.length;
+
+        document.getElementById("pendingCount").textContent =
+            requests.filter(r =>
+                (r.status || "").toUpperCase() === "PENDING"
+            ).length;
+
+        requests.forEach(request => {
+            const row = document.createElement("tr");
+
+            addCell(row, request.id);
+            addCell(row, request.donationId);
+            addCell(row, request.ngoName);
+            addCell(row, request.contactEmail);
+            addCell(row, request.requestedQuantity);
+            addCell(row, request.message);
+
+            const statusCell = document.createElement("td");
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = request.status || "UNKNOWN";
+            statusCell.appendChild(status);
+            row.appendChild(statusCell);
+
+            addCell(row, request.requestedAt
+                ? new Date(request.requestedAt).toLocaleString()
+                : "—");
+
+            tableBody.appendChild(row);
+        });
+
+        message.textContent = requests.length
+            ? "Requests loaded successfully."
+            : "No food requests submitted yet.";
+
+    } catch (error) {
+        console.error("Request loading error:", error);
+
+        message.textContent = error.name === "AbortError"
+            ? "Server is taking too long to respond. Please try again."
+            : "Could not load requests: " + error.message;
+
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+document.getElementById("refreshButton")
+    .addEventListener("click", loadRequests);
+
+loadRequests();
+
+</script>
+</body>
+</html>
